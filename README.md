@@ -1,8 +1,8 @@
-📌 ## Voe Mais - Sua jornada começa aqui 
+📌 ## Voe Mais ✈️ - Sua jornada começa aqui 
 
 🌐 ## Website Link do projeto online: https://voemais.vercel.app/
 
-📂 ## Repositório: https://github.com//JorgeRamalho/Voemais
+📂 ## Repositório: https://github.com//JorgeRamalho/Voemais.git
 
 💻 ## Tecnologias
 
