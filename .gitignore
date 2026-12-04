@@ -6,6 +6,7 @@ node_modules
 # Build
 dist
 dist-ssr
+assets/
 *.local
 
 # Logs
@@ -48,6 +49,8 @@ tsconfig.tsbuildinfo
 # Testing
 coverage
 .nyc_output
+playwright-report
+test-results
 
 # Misc
 .cache

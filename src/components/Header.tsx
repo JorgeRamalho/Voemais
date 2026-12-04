@@ -13,8 +13,7 @@ function Header() {
       <div className="header-inner">
         <Logo showSlogan={false} size="sm" />
 
-        <button
-          className="menu-toggle"
+        <button type="button" className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
           aria-label="Abrir menu"
         >

@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { openLegalPolicy } from './LegalPolicyHost'
 import type { RegisterData, FormErrors } from '../types'
+import { useAuth } from '../context/useAuth'
 
 const estados = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
@@ -20,6 +22,7 @@ const generos = ['Masculino', 'Feminino', 'Não binário', 'Prefiro não informa
 
 function RegisterForm() {
   const navigate = useNavigate()
+  const { register } = useAuth()
   const [step, setStep] = useState(1)
   const [formData, setFormData] = useState<RegisterData>({
     nome: '', sobrenome: '', email: '', telefone: '',
@@ -116,9 +119,14 @@ function RegisterForm() {
     if (!formData.termos) { setErrors((prev) => ({ ...prev, termos: 'Aceite os termos para continuar' })); return }
 
     setLoading(true)
-    await new Promise((r) => setTimeout(r, 2000))
-    setLoading(false)
-    navigate('/dashboard')
+    try {
+      await register(formData)
+      navigate('/dashboard')
+    } catch {
+      setErrors({ form: 'Erro ao cadastrar. Tente novamente.' })
+    } finally {
+      setLoading(false)
+    }
   }
 
   const getPasswordStrength = (senha: string) => {
@@ -358,7 +366,24 @@ function RegisterForm() {
           <div className="form-group">
             <label className="form-checkbox">
               <input type="checkbox" name="termos" checked={formData.termos} onChange={handleChange} />
-              Aceito os <a href="#termos" style={{ margin: '0 4px' }}>termos de uso</a> e <a href="#privacidade" style={{ margin: '0 4px' }}>política de privacidade</a>
+              <span>
+                Aceito os{' '}
+                <button
+                  type="button"
+                  className="form-inline-link"
+                  onClick={() => openLegalPolicy('termos')}
+                >
+                  termos de uso
+                </button>{' '}
+                e a{' '}
+                <button
+                  type="button"
+                  className="form-inline-link"
+                  onClick={() => openLegalPolicy('privacidade')}
+                >
+                  política de privacidade
+                </button>
+              </span>
             </label>
             {errors.termos && <span className="form-error">{errors.termos}</span>}
           </div>

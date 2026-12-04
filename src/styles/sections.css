@@ -1,0 +1,512 @@
+/* Sprint 2+ — New sections and accessibility improvements */
+
+.section-emoji {
+  font-size: 2rem;
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+.search-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-tab-btn {
+  flex: none;
+  padding: 0.5rem 1.25rem;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-primary);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.search-tab-btn.active {
+  background: var(--color-primary);
+  color: white;
+}
+
+.search-tab-btn:not(.active) {
+  background: var(--color-bg);
+  color: var(--color-text-muted);
+}
+
+.search-box-overlap {
+  margin-top: -60px;
+  position: relative;
+  z-index: 10;
+}
+
+/* Quando o aviso LGPD está visível, a busca desce um pouco para não sobrepor o card */
+.main-content:has(.legal-consent-popup) .search-box-overlap {
+  margin-top: 0;
+}
+
+@media (max-width: 768px) {
+  .legal-consent-popup {
+    margin-top: -4.5rem;
+    margin-bottom: -1.5rem;
+  }
+
+  .main-content:has(.legal-consent-popup) .search-box-overlap {
+    margin-top: var(--space-4);
+  }
+}
+
+.hero-emoji {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.hero-title {
+  font-size: var(--text-4xl);
+}
+
+.hero-title .highlight {
+  color: var(--color-accent);
+}
+
+.hero-title .hero-space {
+  margin-right: 0.25em;
+}
+
+/* Planos */
+.planos-section {
+  padding: var(--space-16) 0;
+  background: var(--color-surface);
+}
+
+.planos-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+  margin-top: var(--space-10);
+}
+
+.plano-card {
+  position: relative;
+  background: var(--color-bg);
+  border: 2px solid var(--color-border-light);
+  border-radius: var(--radius-xl);
+  padding: var(--space-8);
+  text-align: center;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+}
+
+.plano-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+.plano-card--featured {
+  border-color: var(--color-accent);
+  background: white;
+  box-shadow: var(--shadow-md);
+}
+
+.plano-badge {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gradient-accent);
+  color: var(--color-primary-dark);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  padding: var(--space-1) var(--space-4);
+  border-radius: var(--radius-full);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.plano-card h3 {
+  margin-bottom: var(--space-2);
+}
+
+.plano-desc {
+  font-size: var(--text-sm);
+  margin-bottom: var(--space-6);
+}
+
+.plano-price {
+  margin-bottom: var(--space-6);
+}
+
+.plano-price-currency {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text-muted);
+  vertical-align: top;
+}
+
+.plano-price-value {
+  font-family: var(--font-primary);
+  font-size: var(--text-4xl);
+  font-weight: 800;
+  color: var(--color-primary);
+}
+
+.plano-price-period {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.plano-benefits {
+  text-align: left;
+  margin-bottom: var(--space-6);
+}
+
+.plano-benefits li {
+  padding: var(--space-2) 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-light);
+  border-bottom: 1px solid var(--color-border-light);
+}
+
+/* Contato */
+.contato-section {
+  padding: var(--space-16) 0;
+  background: var(--gradient-sky);
+}
+
+.contato-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.contato-details {
+  margin-top: var(--space-6);
+}
+
+.contato-details li {
+  padding: var(--space-2) 0;
+  color: var(--color-text-light);
+}
+
+.contato-form-wrapper {
+  background: white;
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+}
+
+/* Touch targets */
+.header-nav a,
+.header-actions .btn,
+.footer-column a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.footer-social a {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.menu-toggle {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.spinner-lg {
+  width: 40px;
+  height: 40px;
+}
+
+@media (max-width: 768px) {
+  .planos-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contato-inner {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ——— Consentimento LGPD (popup na Home) ——— */
+.legal-consent-scrim {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 20 40 / 45%);
+  z-index: 900;
+  pointer-events: none;
+}
+
+.legal-consent-popup {
+  position: relative;
+  z-index: 915;
+  margin: -7.5rem 0 -2.5rem;
+  padding: 0;
+  pointer-events: none;
+}
+
+.legal-consent-popup .container,
+.legal-consent-popup .legal-consent-card {
+  pointer-events: auto;
+}
+
+.legal-consent-card {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-6) var(--space-6);
+  background: var(--color-bg, #fff);
+  border-radius: var(--radius-xl, 16px);
+  box-shadow:
+    0 24px 48px rgb(0 33 77 / 18%),
+    0 0 0 1px rgb(0 33 77 / 8%);
+  animation: legalConsentIn 0.35s ease-out;
+}
+
+@keyframes legalConsentIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (min-width: 768px) {
+  .legal-consent-card {
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    padding: var(--space-8);
+  }
+}
+
+.legal-consent-icon {
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.legal-consent-text h2 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.25rem;
+  color: var(--color-primary, #00214d);
+}
+
+.legal-consent-text p {
+  margin: 0;
+  font-size: var(--text-sm, 0.875rem);
+  line-height: 1.6;
+  color: var(--color-text-muted, #5c6b7a);
+}
+
+.legal-consent-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.legal-consent-links button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-primary, #00214d);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.legal-consent-links button:hover {
+  color: var(--color-accent, #0077ff);
+}
+
+.legal-consent-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: min(100%, 12rem);
+}
+
+.legal-consent-outline {
+  border-color: var(--color-primary, #00214d);
+  color: var(--color-primary, #00214d);
+}
+
+/* Modal de políticas */
+.legal-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+  background: rgb(0 10 25 / 55%);
+}
+
+.legal-modal {
+  width: min(100%, 36rem);
+  max-height: min(90vh, 40rem);
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: var(--radius-xl, 16px);
+  box-shadow: 0 32px 64px rgb(0 0 0 / 25%);
+}
+
+.legal-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-4) var(--space-5);
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.legal-modal-header h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  color: var(--color-primary, #00214d);
+}
+
+.legal-modal-close {
+  border: none;
+  background: transparent;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-text-muted, #5c6b7a);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md, 8px);
+}
+
+.legal-modal-close:hover {
+  background: rgb(0 33 77 / 6%);
+}
+
+.legal-modal-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.legal-modal-tabs button {
+  border: 1px solid var(--color-border, #e2e8f0);
+  background: #fff;
+  padding: 0.35rem 0.65rem;
+  font-size: 0.75rem;
+  border-radius: var(--radius-full, 999px);
+  cursor: pointer;
+  color: var(--color-primary, #00214d);
+}
+
+.legal-modal-tabs button.is-active {
+  background: var(--color-primary, #00214d);
+  border-color: var(--color-primary, #00214d);
+  color: #fff;
+}
+
+.legal-modal-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-5);
+}
+
+.legal-modal-body h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 1.0625rem;
+  color: var(--color-primary, #00214d);
+}
+
+.legal-modal-summary {
+  font-size: 0.875rem;
+  color: var(--color-text-muted, #5c6b7a);
+  line-height: 1.6;
+}
+
+.legal-modal-body h4 {
+  margin: var(--space-4) 0 var(--space-2);
+  font-size: 0.9375rem;
+}
+
+.legal-modal-body p {
+  margin: 0 0 var(--space-3);
+  font-size: 0.875rem;
+  line-height: 1.65;
+}
+
+.legal-modal-note {
+  margin-top: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border, #e2e8f0);
+  font-size: 0.75rem;
+  color: var(--color-text-muted, #5c6b7a);
+}
+
+.legal-modal-footer {
+  padding: var(--space-4) var(--space-5);
+  border-top: 1px solid var(--color-border, #e2e8f0);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.footer-bottom-end {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+  text-align: right;
+}
+
+.footer-legal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-2);
+}
+
+.footer-legal-button {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-size: var(--text-xs, 0.75rem);
+  color: rgba(255, 255, 255, 0.85);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.footer-legal-button:hover {
+  color: var(--color-accent-light, #66b3ff);
+}
+
+.footer-legal-sep {
+  color: rgba(255, 255, 255, 0.4);
+  font-size: var(--text-xs, 0.75rem);
+}
+
+.form-inline-link {
+  border: none;
+  background: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 600;
+  color: var(--color-primary, #00214d);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.form-inline-link:hover {
+  color: var(--color-accent, #0077ff);
+}

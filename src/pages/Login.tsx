@@ -13,11 +13,6 @@ function Login() {
         <div className="auth-form-card">
           <LoginForm />
         </div>
-        <div className="auth-footer-text">
-          Ao entrar, você concorda com nossos{' '}
-          <a href="#termos">Termos de Uso</a> e{' '}
-          <a href="#privacidade">Política de Privacidade</a>
-        </div>
       </div>
     </div>
   )

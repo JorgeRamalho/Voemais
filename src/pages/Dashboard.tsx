@@ -1,33 +1,6 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import type { User, Movimentacao } from '../types'
-
-const mockUser: User = {
-  id: 'VM-2025-001',
-  matricula: 'VM-2025-001',
-  nome: 'Carlos',
-  sobrenome: 'Silva',
-  email: 'carlos.silva@email.com',
-  telefone: '(11) 99999-8888',
-  cpf: '123.456.789-00',
-  dataNascimento: '15/06/1990',
-  genero: 'Masculino',
-  endereco: {
-    cep: '01310-100',
-    logradouro: 'Av. Paulista',
-    numero: '1000',
-    complemento: 'Apto 42',
-    bairro: 'Bela Vista',
-    cidade: 'São Paulo',
-    estado: 'SP',
-  },
-  tipoSanguineo: 'O+',
-  emergenciaContato: 'Maria Silva',
-  emergenciaTelefone: '(11) 97777-6666',
-  dataCadastro: '10/01/2025',
-  plano: 'Premium',
-  status: 'active',
-}
+import { Link, useNavigate } from 'react-router-dom'
+import type { Movimentacao } from '../types'
+import { useAuth } from '../context/useAuth'
 
 const mockMovimentacoes: Movimentacao[] = [
   { id: 'MOV-001', data: '15/06/2025', descricao: 'Passagem GRU-JFK', tipo: 'debito', valor: 2450.00, status: 'Confirmado' },
@@ -38,7 +11,15 @@ const mockMovimentacoes: Movimentacao[] = [
 ]
 
 function Dashboard() {
-  const [user] = useState<User>(mockUser)
+  const { user, logout } = useAuth()
+  const navigate = useNavigate()
+
+  if (!user) return null
+
+  const handleLogout = () => {
+    logout()
+    navigate('/')
+  }
 
   return (
     <main className="main-content">
@@ -55,7 +36,7 @@ function Dashboard() {
                 <span className={`status-badge ${user.status}`}>
                   {user.status === 'active' ? 'Ativo' : user.status}
                 </span>
-                <Link to="/" className="btn btn-outline btn-sm">Sair</Link>
+                <button type="button" onClick={handleLogout} className="btn btn-outline btn-sm">Sair</button>
               </div>
             </div>
           </div>
