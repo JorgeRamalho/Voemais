@@ -1,85 +1,125 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
-
-type SearchMode = 'flights' | 'hotels'
-
-interface FlightResult {
-  id: string
-  airline: string
-  icon: string
-  departure: string
-  departureTime: string
-  arrival: string
-  arrivalTime: string
-  duration: string
-  stops: string
-  price: number
-}
-
-interface HotelResult {
-  id: string
-  name: string
-  icon: string
-  location: string
-  rating: number
-  stars: number
-  amenities: string[]
-  pricePerNight: number
-}
-
-const mockFlights: FlightResult[] = [
-  { id: 'FL001', airline: 'VoeMais Air', icon: '✈️', departure: 'GRU', departureTime: '06:30', arrival: 'JFK', arrivalTime: '14:20', duration: '9h50', stops: 'Direto', price: 2490 },
-  { id: 'FL002', airline: 'SkyWay', icon: '🛩️', departure: 'GRU', departureTime: '08:45', arrival: 'JFK', arrivalTime: '17:10', duration: '10h25', stops: '1 conexão', price: 1890 },
-  { id: 'FL003', airline: 'VoeMais Air', icon: '✈️', departure: 'GRU', departureTime: '14:00', arrival: 'MIA', arrivalTime: '21:30', duration: '8h30', stops: 'Direto', price: 2150 },
-  { id: 'FL004', airline: 'Global Lines', icon: '🌍', departure: 'GRU', departureTime: '22:15', arrival: 'LIS', arrivalTime: '11:40', duration: '9h25', stops: 'Direto', price: 3290 },
-  { id: 'FL005', airline: 'Eagle Air', icon: '🦅', departure: 'GRU', departureTime: '07:00', arrival: 'MIA', arrivalTime: '15:50', duration: '9h50', stops: '1 conexão', price: 1670 },
-  { id: 'FL006', airline: 'VoeMais Air', icon: '✈️', departure: 'CGH', departureTime: '09:30', arrival: 'SDU', arrivalTime: '10:45', duration: '1h15', stops: 'Direto', price: 420 },
-]
-
-const mockHotels: HotelResult[] = [
-  { id: 'HT001', name: 'Skyline Tower Hotel', icon: '🏨', location: 'Nova York, EUA', rating: 4.8, stars: 5, amenities: ['Wi-Fi', 'Piscina', 'Academia', 'Spa', 'Restaurante'], pricePerNight: 890 },
-  { id: 'HT002', name: 'Beachfront Paradise', icon: '🏖️', location: 'Miami, EUA', rating: 4.5, stars: 4, amenities: ['Wi-Fi', 'Praia', 'Piscina', 'Bar'], pricePerNight: 520 },
-  { id: 'HT003', name: 'Lisboa Heritage Inn', icon: '🏛️', location: 'Lisboa, Portugal', rating: 4.7, stars: 4, amenities: ['Wi-Fi', 'Café da manhã', 'Ar condicionado', 'Concierge'], pricePerNight: 380 },
-  { id: 'HT004', name: 'Paulista Business Hotel', icon: '🏢', location: 'São Paulo, Brasil', rating: 4.3, stars: 3, amenities: ['Wi-Fi', 'Academia', 'Estacionamento', 'Café da manhã'], pricePerNight: 260 },
-  { id: 'HT005', name: 'Copacabana Palace Resort', icon: '🌊', location: 'Rio de Janeiro, Brasil', rating: 4.9, stars: 5, amenities: ['Wi-Fi', 'Praia', 'Piscina', 'Spa', 'Restaurante', 'Bar'], pricePerNight: 1200 },
-]
+import { useEffect, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import type { FormErrors } from '../types'
+import { SEARCH_TABS, type SearchMode } from '../constants/searchTabs'
+import { bookingService, type FlightResult, type HotelResult } from '../services/booking.service'
+import {
+  todayISO,
+  validateBarSearch,
+  validateFlightSearch,
+  validateHotelSearch,
+  validatePasseioSearch,
+  validateRentSearch,
+  validateRestaurantSearch,
+} from '../utils/validation'
 
 function Booking() {
+  const location = useLocation()
   const [mode, setMode] = useState<SearchMode>('flights')
   const [searching, setSearching] = useState(false)
   const [showResults, setShowResults] = useState(false)
-  const [flights] = useState<FlightResult[]>(mockFlights)
-  const [hotels] = useState<HotelResult[]>(mockHotels)
+  const [searchErrors, setSearchErrors] = useState<FormErrors>({})
+  const [flights, setFlights] = useState<FlightResult[]>([])
+  const [hotels, setHotels] = useState<HotelResult[]>([])
+
+  const minDate = todayISO()
 
   const [flightSearch, setFlightSearch] = useState({
-    origem: 'GRU',
-    destino: 'JFK',
-    dataIda: '',
-    dataVolta: '',
-    passageiros: '1',
-    classe: 'economica',
+    origem: 'GRU', destino: 'JFK', dataIda: '', dataVolta: '', passageiros: '1', classe: 'economica',
   })
 
   const [hotelSearch, setHotelSearch] = useState({
-    destino: 'Nova York',
-    checkin: '',
-    checkout: '',
-    hospedes: '2',
+    destino: 'Nova York', checkin: '', checkout: '', hospedes: '2',
   })
+
+  const [rentSearch, setRentSearch] = useState({
+    retirada: '', devolucao: '', dataRetirada: '', dataDevolucao: '',
+  })
+
+  const [tourSearch, setTourSearch] = useState({
+    destino: '', data: '', pessoas: '2',
+  })
+
+  const [barSearch, setBarSearch] = useState({
+    local: '', data: '',
+  })
+
+  const [restaurantSearch, setRestaurantSearch] = useState({
+    local: '', data: '', horario: '19:00', pessoas: '2',
+  })
+
+  useEffect(() => {
+    const state = location.state as { mode?: SearchMode } | null
+    if (state?.mode) setMode(state.mode)
+  }, [location.state])
+
+  const activeSubmitLabel = SEARCH_TABS.find(tab => tab.id === mode)?.submitLabel ?? 'Buscar'
+  const activeTabLabel = SEARCH_TABS.find(tab => tab.id === mode)?.label ?? 'Serviço'
 
   const handleFlightChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFlightSearch(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    if (searchErrors[e.target.name]) setSearchErrors(prev => ({ ...prev, [e.target.name]: '' }))
   }
 
   const handleHotelChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setHotelSearch(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    if (searchErrors[e.target.name]) setSearchErrors(prev => ({ ...prev, [e.target.name]: '' }))
+  }
+
+  const handleRentChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setRentSearch(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    if (searchErrors[e.target.name]) setSearchErrors(prev => ({ ...prev, [e.target.name]: '' }))
+  }
+
+  const handleTourChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setTourSearch(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    if (searchErrors[e.target.name]) setSearchErrors(prev => ({ ...prev, [e.target.name]: '' }))
+  }
+
+  const handleBarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setBarSearch(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    if (searchErrors[e.target.name]) setSearchErrors(prev => ({ ...prev, [e.target.name]: '' }))
+  }
+
+  const handleRestaurantChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    setRestaurantSearch(prev => ({ ...prev, [e.target.name]: e.target.value }))
+    if (searchErrors[e.target.name]) setSearchErrors(prev => ({ ...prev, [e.target.name]: '' }))
+  }
+
+  const validateSearchForMode = (): FormErrors => {
+    switch (mode) {
+      case 'flights':
+        return validateFlightSearch(flightSearch)
+      case 'hotels':
+        return validateHotelSearch(hotelSearch)
+      case 'rent':
+        return validateRentSearch(rentSearch)
+      case 'tours':
+        return validatePasseioSearch(tourSearch)
+      case 'bars':
+        return validateBarSearch(barSearch)
+      case 'restaurants':
+        return validateRestaurantSearch(restaurantSearch)
+    }
   }
 
   const handleSearch = async () => {
+    const errors = validateSearchForMode()
+    if (Object.keys(errors).length > 0) { setSearchErrors(errors); return }
+
     setSearching(true)
-    await new Promise(r => setTimeout(r, 1200))
-    setSearching(false)
-    setShowResults(true)
+    try {
+      if (mode === 'flights') {
+        setFlights(await bookingService.searchFlights(flightSearch))
+      } else if (mode === 'hotels') {
+        setHotels(await bookingService.searchHotels(hotelSearch))
+      } else {
+        await new Promise(r => setTimeout(r, 600))
+      }
+      setShowResults(true)
+    } finally {
+      setSearching(false)
+    }
   }
 
   const renderStars = (n: number) => '⭐'.repeat(n)
@@ -91,71 +131,69 @@ function Booking() {
   }
 
   return (
-    <main className="main-content">
-      {/* Booking Hero */}
+    <main className="main-content" id="main-content">
       <section className="booking-hero">
         <div className="container">
           <div className="booking-hero-content">
-            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>✈️</div>
+            <div style={{ fontSize: '3rem', marginBottom: '1rem' }} aria-hidden="true">✈️</div>
             <h1>Reserve sua <span style={{ color: 'var(--color-accent)' }}>Viagem</span></h1>
-            <p>Encontre as melhores ofertas em passagens aéreas e hotéis</p>
-
-            {/* Search Tabs */}
-            <div className="search-tabs">
-              <button
-                className={`search-tab ${mode === 'flights' ? 'active' : ''}`}
-                onClick={() => { setMode('flights'); setShowResults(false) }}
-              >
-                ✈️ Voos
-              </button>
-              <button
-                className={`search-tab ${mode === 'hotels' ? 'active' : ''}`}
-                onClick={() => { setMode('hotels'); setShowResults(false) }}
-              >
-                🏨 Hotéis
-              </button>
+            <p>Voos, hotéis, aluguel, passeios, bares e restaurantes em um só lugar</p>
+            <div className="search-tabs" role="tablist" aria-label="Tipo de busca">
+              {SEARCH_TABS.map(tab => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={mode === tab.id}
+                  className={`search-tab ${mode === tab.id ? 'active' : ''}`}
+                  onClick={() => { setMode(tab.id); setShowResults(false); setSearchErrors({}) }}
+                >
+                  {tab.icon} {tab.label}
+                </button>
+              ))}
             </div>
           </div>
         </div>
       </section>
 
-      {/* Search Box */}
       <div className="container">
         <div className="search-box">
           {mode === 'flights' ? (
-            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }}>
+            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }} noValidate>
               <div className="search-box-grid">
                 <div className="form-group">
-                  <label className="form-label">Origem</label>
-                  <input type="text" className="form-input" name="origem" value={flightSearch.origem}
-                    onChange={handleFlightChange} placeholder="Cidade ou aeroporto" />
+                  <label className="form-label" htmlFor="booking-origem">Origem</label>
+                  <input type="text" id="booking-origem" className={`form-input ${searchErrors.origem ? 'error' : ''}`}
+                    name="origem" value={flightSearch.origem} onChange={handleFlightChange} placeholder="Cidade ou aeroporto" />
+                  {searchErrors.origem && <span className="form-error">{searchErrors.origem}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Destino</label>
-                  <input type="text" className="form-input" name="destino" value={flightSearch.destino}
-                    onChange={handleFlightChange} placeholder="Cidade ou aeroporto" />
+                  <label className="form-label" htmlFor="booking-destino">Destino</label>
+                  <input type="text" id="booking-destino" className={`form-input ${searchErrors.destino ? 'error' : ''}`}
+                    name="destino" value={flightSearch.destino} onChange={handleFlightChange} placeholder="Cidade ou aeroporto" />
+                  {searchErrors.destino && <span className="form-error">{searchErrors.destino}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Ida</label>
-                  <input type="date" className="form-input" name="dataIda" value={flightSearch.dataIda}
-                    onChange={handleFlightChange} />
+                  <label className="form-label" htmlFor="booking-dataIda">Ida</label>
+                  <input type="date" id="booking-dataIda" className={`form-input ${searchErrors.dataIda ? 'error' : ''}`}
+                    name="dataIda" value={flightSearch.dataIda} min={minDate} onChange={handleFlightChange} />
+                  {searchErrors.dataIda && <span className="form-error">{searchErrors.dataIda}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Volta</label>
-                  <input type="date" className="form-input" name="dataVolta" value={flightSearch.dataVolta}
-                    onChange={handleFlightChange} />
+                  <label className="form-label" htmlFor="booking-dataVolta">Volta</label>
+                  <input type="date" id="booking-dataVolta" className={`form-input ${searchErrors.dataVolta ? 'error' : ''}`}
+                    name="dataVolta" value={flightSearch.dataVolta} min={flightSearch.dataIda || minDate} onChange={handleFlightChange} />
+                  {searchErrors.dataVolta && <span className="form-error">{searchErrors.dataVolta}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Passageiros</label>
-                  <select className="form-select" name="passageiros" value={flightSearch.passageiros}
-                    onChange={handleFlightChange}>
+                  <label className="form-label" htmlFor="booking-passageiros">Passageiros</label>
+                  <select id="booking-passageiros" className="form-select" name="passageiros" value={flightSearch.passageiros} onChange={handleFlightChange}>
                     {[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n} {n === 1 ? 'passageiro' : 'passageiros'}</option>)}
                   </select>
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Classe</label>
-                  <select className="form-select" name="classe" value={flightSearch.classe}
-                    onChange={handleFlightChange}>
+                  <label className="form-label" htmlFor="booking-classe">Classe</label>
+                  <select id="booking-classe" className="form-select" name="classe" value={flightSearch.classe} onChange={handleFlightChange}>
                     <option value="economica">Econômica</option>
                     <option value="executiva">Executiva</option>
                     <option value="primeira">Primeira Classe</option>
@@ -164,39 +202,158 @@ function Booking() {
               </div>
               <div className="search-box-actions">
                 <button type="submit" className="btn btn-primary" disabled={searching}>
-                  {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : '🔍 Buscar Voos'}
+                  {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : 'Buscar Voos'}
                 </button>
               </div>
             </form>
-          ) : (
-            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }}>
+          ) : mode === 'hotels' ? (
+            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }} noValidate>
               <div className="search-box-grid">
                 <div className="form-group">
-                  <label className="form-label">Destino</label>
-                  <input type="text" className="form-input" name="destino" value={hotelSearch.destino}
-                    onChange={handleHotelChange} placeholder="Cidade ou hotel" />
+                  <label className="form-label" htmlFor="booking-hotel-destino">Destino</label>
+                  <input type="text" id="booking-hotel-destino" className={`form-input ${searchErrors.destino ? 'error' : ''}`}
+                    name="destino" value={hotelSearch.destino} onChange={handleHotelChange} placeholder="Cidade ou hotel" />
+                  {searchErrors.destino && <span className="form-error">{searchErrors.destino}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Check-in</label>
-                  <input type="date" className="form-input" name="checkin" value={hotelSearch.checkin}
-                    onChange={handleHotelChange} />
+                  <label className="form-label" htmlFor="booking-checkin">Check-in</label>
+                  <input type="date" id="booking-checkin" className={`form-input ${searchErrors.checkin ? 'error' : ''}`}
+                    name="checkin" value={hotelSearch.checkin} min={minDate} onChange={handleHotelChange} />
+                  {searchErrors.checkin && <span className="form-error">{searchErrors.checkin}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Check-out</label>
-                  <input type="date" className="form-input" name="checkout" value={hotelSearch.checkout}
-                    onChange={handleHotelChange} />
+                  <label className="form-label" htmlFor="booking-checkout">Check-out</label>
+                  <input type="date" id="booking-checkout" className={`form-input ${searchErrors.checkout ? 'error' : ''}`}
+                    name="checkout" value={hotelSearch.checkout} min={hotelSearch.checkin || minDate} onChange={handleHotelChange} />
+                  {searchErrors.checkout && <span className="form-error">{searchErrors.checkout}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label">Hóspedes</label>
-                  <select className="form-select" name="hospedes" value={hotelSearch.hospedes}
-                    onChange={handleHotelChange}>
+                  <label className="form-label" htmlFor="booking-hospedes">Hóspedes</label>
+                  <select id="booking-hospedes" className="form-select" name="hospedes" value={hotelSearch.hospedes} onChange={handleHotelChange}>
                     {[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n} {n === 1 ? 'hóspede' : 'hóspedes'}</option>)}
                   </select>
                 </div>
               </div>
               <div className="search-box-actions">
                 <button type="submit" className="btn btn-primary" disabled={searching}>
-                  {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : '🔍 Buscar Hotéis'}
+                  {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : activeSubmitLabel}
+                </button>
+              </div>
+            </form>
+          ) : mode === 'rent' ? (
+            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }} noValidate>
+              <div className="search-box-grid">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-rent-retirada">Retirada</label>
+                  <input type="text" id="booking-rent-retirada" className={`form-input ${searchErrors.retirada ? 'error' : ''}`}
+                    name="retirada" value={rentSearch.retirada} onChange={handleRentChange} placeholder="Cidade ou loja" />
+                  {searchErrors.retirada && <span className="form-error">{searchErrors.retirada}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-rent-devolucao">Devolução</label>
+                  <input type="text" id="booking-rent-devolucao" className={`form-input ${searchErrors.devolucao ? 'error' : ''}`}
+                    name="devolucao" value={rentSearch.devolucao} onChange={handleRentChange} placeholder="Cidade ou loja" />
+                  {searchErrors.devolucao && <span className="form-error">{searchErrors.devolucao}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-rent-dataRetirada">Data de retirada</label>
+                  <input type="date" id="booking-rent-dataRetirada" className={`form-input ${searchErrors.dataRetirada ? 'error' : ''}`}
+                    name="dataRetirada" value={rentSearch.dataRetirada} min={minDate} onChange={handleRentChange} />
+                  {searchErrors.dataRetirada && <span className="form-error">{searchErrors.dataRetirada}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-rent-dataDevolucao">Data de devolução</label>
+                  <input type="date" id="booking-rent-dataDevolucao" className={`form-input ${searchErrors.dataDevolucao ? 'error' : ''}`}
+                    name="dataDevolucao" value={rentSearch.dataDevolucao} min={rentSearch.dataRetirada || minDate} onChange={handleRentChange} />
+                  {searchErrors.dataDevolucao && <span className="form-error">{searchErrors.dataDevolucao}</span>}
+                </div>
+              </div>
+              <div className="search-box-actions">
+                <button type="submit" className="btn btn-primary" disabled={searching}>
+                  {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : activeSubmitLabel}
+                </button>
+              </div>
+            </form>
+          ) : mode === 'tours' ? (
+            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }} noValidate>
+              <div className="search-box-grid">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-tour-destino">Destino</label>
+                  <input type="text" id="booking-tour-destino" className={`form-input ${searchErrors.destino ? 'error' : ''}`}
+                    name="destino" value={tourSearch.destino} onChange={handleTourChange} placeholder="Cidade ou região" />
+                  {searchErrors.destino && <span className="form-error">{searchErrors.destino}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-tour-data">Data</label>
+                  <input type="date" id="booking-tour-data" className={`form-input ${searchErrors.data ? 'error' : ''}`}
+                    name="data" value={tourSearch.data} min={minDate} onChange={handleTourChange} />
+                  {searchErrors.data && <span className="form-error">{searchErrors.data}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-tour-pessoas">Pessoas</label>
+                  <select id="booking-tour-pessoas" className="form-select" name="pessoas" value={tourSearch.pessoas} onChange={handleTourChange}>
+                    {[1,2,3,4,5,6,8,10].map(n => <option key={n} value={n}>{n} {n === 1 ? 'pessoa' : 'pessoas'}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="search-box-actions">
+                <button type="submit" className="btn btn-primary" disabled={searching}>
+                  {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : activeSubmitLabel}
+                </button>
+              </div>
+            </form>
+          ) : mode === 'bars' ? (
+            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }} noValidate>
+              <div className="search-box-grid">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-bar-local">Cidade ou bairro</label>
+                  <input type="text" id="booking-bar-local" className={`form-input ${searchErrors.local ? 'error' : ''}`}
+                    name="local" value={barSearch.local} onChange={handleBarChange} placeholder="Onde você quer ir?" />
+                  {searchErrors.local && <span className="form-error">{searchErrors.local}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-bar-data">Data</label>
+                  <input type="date" id="booking-bar-data" className={`form-input ${searchErrors.data ? 'error' : ''}`}
+                    name="data" value={barSearch.data} min={minDate} onChange={handleBarChange} />
+                  {searchErrors.data && <span className="form-error">{searchErrors.data}</span>}
+                </div>
+              </div>
+              <div className="search-box-actions">
+                <button type="submit" className="btn btn-primary" disabled={searching}>
+                  {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : activeSubmitLabel}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }} noValidate>
+              <div className="search-box-grid">
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-restaurant-local">Cidade ou bairro</label>
+                  <input type="text" id="booking-restaurant-local" className={`form-input ${searchErrors.local ? 'error' : ''}`}
+                    name="local" value={restaurantSearch.local} onChange={handleRestaurantChange} placeholder="Onde você quer jantar?" />
+                  {searchErrors.local && <span className="form-error">{searchErrors.local}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-restaurant-data">Data</label>
+                  <input type="date" id="booking-restaurant-data" className={`form-input ${searchErrors.data ? 'error' : ''}`}
+                    name="data" value={restaurantSearch.data} min={minDate} onChange={handleRestaurantChange} />
+                  {searchErrors.data && <span className="form-error">{searchErrors.data}</span>}
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-restaurant-horario">Horário</label>
+                  <input type="time" id="booking-restaurant-horario" className="form-input"
+                    name="horario" value={restaurantSearch.horario} onChange={handleRestaurantChange} />
+                </div>
+                <div className="form-group">
+                  <label className="form-label" htmlFor="booking-restaurant-pessoas">Pessoas</label>
+                  <select id="booking-restaurant-pessoas" className="form-select" name="pessoas" value={restaurantSearch.pessoas} onChange={handleRestaurantChange}>
+                    {[1,2,3,4,5,6,8,10].map(n => <option key={n} value={n}>{n} {n === 1 ? 'pessoa' : 'pessoas'}</option>)}
+                  </select>
+                </div>
+              </div>
+              <div className="search-box-actions">
+                <button type="submit" className="btn btn-primary" disabled={searching}>
+                  {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : activeSubmitLabel}
                 </button>
               </div>
             </form>
@@ -204,22 +361,17 @@ function Booking() {
         </div>
       </div>
 
-      {/* Results */}
       {showResults && (
         <section className="booking-results">
           <div className="container">
             {mode === 'flights' ? (
               <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem' }}>
-                  <h2>🛩️ Voos Encontrados</h2>
-                  <span className="status-badge active">{flights.length} resultados</span>
-                </div>
+                <h2>Voos Encontrados <span className="status-badge active">{flights.length}</span></h2>
                 <p>{flightSearch.origem} → {flightSearch.destino}</p>
-
                 {flights.map(f => (
                   <div key={f.id} className="flight-card">
                     <div className="flight-card-airline">
-                      <span style={{ fontSize: '1.5rem' }}>{f.icon}</span>
+                      <span style={{ fontSize: '1.5rem' }} aria-hidden="true">{f.icon}</span>
                       <span>{f.airline}</span>
                     </div>
                     <div className="flight-card-route">
@@ -240,67 +392,52 @@ function Booking() {
                     <div className="flight-card-price">
                       <div className="price">R$ {f.price.toFixed(2).replace('.', ',')}</div>
                       <div className="price-note">por pessoa</div>
-                      <button className="btn btn-accent btn-sm">Reservar</button>
+                      <button type="button" className="btn btn-accent btn-sm">Reservar</button>
+                    </div>
+                  </div>
+                ))}
+              </>
+            ) : mode === 'hotels' ? (
+              <>
+                <h2>Hotéis Encontrados <span className="status-badge active">{hotels.length}</span></h2>
+                <p>{hotelSearch.destino}</p>
+                {hotels.map(h => (
+                  <div key={h.id} className="hotel-card">
+                    <div className="hotel-card-image" aria-hidden="true">{h.icon}</div>
+                    <div className="hotel-card-info">
+                      <h4>{h.name}</h4>
+                      <div className="location">{h.location}</div>
+                      <div className="rating">{renderRating(h.rating)} <strong>{h.rating}</strong></div>
+                      <div>{renderStars(h.stars)}</div>
+                      <div className="amenities">{h.amenities.map(a => <span key={a}>{a}</span>)}</div>
+                    </div>
+                    <div className="hotel-card-price">
+                      <div className="price">R$ {h.pricePerNight.toFixed(2).replace('.', ',')}</div>
+                      <div className="price-note">por noite</div>
+                      <button type="button" className="btn btn-primary btn-sm">Reservar</button>
                     </div>
                   </div>
                 ))}
               </>
             ) : (
-              <>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', marginBottom: '0.5rem' }}>
-                  <h2>🏨 Hotéis Encontrados</h2>
-                  <span className="status-badge active">{hotels.length} resultados</span>
-                </div>
-                <p>{hotelSearch.destino}</p>
-
-                {hotels.map(h => (
-                  <div key={h.id} className="hotel-card">
-                    <div className="hotel-card-image">
-                      {h.icon}
-                    </div>
-                    <div className="hotel-card-info">
-                      <h4>{h.name}</h4>
-                      <div className="location">📍 {h.location}</div>
-                      <div className="rating">
-                        {renderRating(h.rating)}
-                        <span style={{ marginLeft: '0.5rem', color: 'var(--color-text)', fontWeight: 600 }}>{h.rating}</span>
-                      </div>
-                      <div style={{ marginBottom: '0.5rem' }}>{renderStars(h.stars)}</div>
-                      <div className="amenities">
-                        {h.amenities.map((a, i) => <span key={i}>{a}</span>)}
-                      </div>
-                    </div>
-                    <div className="hotel-card-price">
-                      <div>
-                        <div className="price">R$ {h.pricePerNight.toFixed(2).replace('.', ',')}</div>
-                        <div className="price-note">por noite</div>
-                      </div>
-                      <button className="btn btn-primary btn-sm">Reservar</button>
-                    </div>
-                  </div>
-                ))}
-              </>
+              <div className="alert alert-success" style={{ padding: '2rem', textAlign: 'center' }}>
+                <strong>Busca de {activeTabLabel} registrada!</strong>
+                <p style={{ margin: '0.75rem 0 0', fontSize: '0.95rem' }}>
+                  Em breve você verá ofertas de {activeTabLabel.toLowerCase()} aqui. Enquanto isso, explore voos e hotéis nas outras abas.
+                </p>
+              </div>
             )}
           </div>
         </section>
       )}
 
-      {/* Packages CTA */}
       <section style={{ padding: '4rem 0', background: 'var(--gradient-dark)', textAlign: 'center' }}>
         <div className="container">
-          <h2 style={{ color: 'white', marginBottom: '1rem' }}>
-            🌟 Pacotes Voe + Hotel
-          </h2>
+          <h2 style={{ color: 'white', marginBottom: '1rem' }}>Pacotes Voe + Hotel</h2>
           <p style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '550px', margin: '0 auto 2rem' }}>
             Economize até <strong style={{ color: 'var(--color-accent)' }}>40%</strong> reservando voo e hotel juntos.
-            Ofertas exclusivas para nossos passageiros.
           </p>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link to="/cadastro" className="btn btn-accent btn-lg">🎁 Ver Pacotes</Link>
-            <Link to="/dashboard" className="btn btn-outline btn-lg" style={{ borderColor: 'rgba(255,255,255,0.3)', color: 'white' }}>
-              Minhas Reservas
-            </Link>
-          </div>
+          <Link to="/cadastro" className="btn btn-accent btn-lg">Ver Pacotes</Link>
         </div>
       </section>
     </main>

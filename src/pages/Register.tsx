@@ -13,11 +13,6 @@ function Register() {
         <div className="auth-form-card">
           <RegisterForm />
         </div>
-        <div className="auth-footer-text" style={{ marginTop: '1.5rem' }}>
-          Ao se cadastrar, você concorda com nossos{' '}
-          <a href="#termos">Termos de Uso</a> e{' '}
-          <a href="#privacidade">Política de Privacidade</a>
-        </div>
       </div>
     </div>
   )

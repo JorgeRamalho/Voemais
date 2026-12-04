@@ -2,18 +2,18 @@ import { useState, useEffect, useCallback } from 'react'
 
 const slides = [
   {
-    url: 'https://images.unsplash.com/photo-1755617597631-91470f821442?w=1600&h=900&fit=crop',
-    alt: 'Passageiros embarcando em aeronave via ponte de embarque',
+    url: 'https://images.unsplash.com/photo-1540339832862-474599807836?w=1600&h=900&fit=crop',
+    alt: 'Passageiros acomodados nos assentos no interior do avião',
     caption: 'Embarque seguro e confortável',
   },
   {
-    url: 'https://images.unsplash.com/photo-1767710096520-9246565a9d31?w=1600&h=900&fit=crop',
-    alt: 'Pessoas com bagagem em terminal moderno',
+    url: 'https://images.unsplash.com/photo-1787839137485-da1cc270d970?w=1600&h=900&fit=crop',
+    alt: 'Terminal movimentado com passageiros, malas e painéis de voos',
     caption: 'Terminais modernos para sua jornada',
   },
   {
-    url: 'https://images.unsplash.com/photo-1683971113886-ca5883e598b6?w=1600&h=900&fit=crop',
-    alt: 'Vista aérea de pista de aeroporto ao pôr do sol',
+    url: 'https://images.unsplash.com/photo-1787055923493-492659dec9ce?w=1600&h=900&fit=crop',
+    alt: 'Cenário turístico com balões sobre formações rochosas ao entardecer',
     caption: 'Destinos incríveis esperam por você',
   },
   {
@@ -22,8 +22,8 @@ const slides = [
     caption: 'Voos com os melhores horários',
   },
   {
-    url: 'https://images.unsplash.com/photo-1766310549748-8a8c2c5077d2?w=1600&h=900&fit=crop',
-    alt: 'Pessoas embarcando em avião pelas escadas',
+    url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1600&h=900&fit=crop',
+    alt: 'Praia paradisíaca com areia clara e mar azul-turquesa',
     caption: 'Cada viagem é uma nova história',
   },
 ]
@@ -71,16 +71,17 @@ function Carousel() {
         ))}
       </div>
 
-      <button className="carousel-btn carousel-prev" onClick={prev} aria-label="Anterior">
+      <button type="button" className="carousel-btn carousel-prev" onClick={prev} aria-label="Anterior">
         ‹
       </button>
-      <button className="carousel-btn carousel-next" onClick={next} aria-label="Próximo">
+      <button type="button" className="carousel-btn carousel-next" onClick={next} aria-label="Próximo">
         ›
       </button>
 
       <div className="carousel-dots">
         {slides.map((_, i) => (
           <button
+            type="button"
             key={i}
             className={`carousel-dot ${i === current ? 'active' : ''}`}
             onClick={() => goTo(i)}

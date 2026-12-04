@@ -1,9 +1,13 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
 import type { LoginData, FormErrors } from '../types'
+import { useAuth } from '../context/useAuth'
 
 function LoginForm() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { login } = useAuth()
+  const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
   const [formData, setFormData] = useState<LoginData>({
     email: '',
     senha: '',
@@ -47,9 +51,14 @@ function LoginForm() {
     if (!validate()) return
 
     setLoading(true)
-    await new Promise((r) => setTimeout(r, 1500))
-    setLoading(false)
-    navigate('/dashboard')
+    try {
+      await login(formData.email, formData.senha, formData.remember)
+      navigate(from, { replace: true })
+    } catch {
+      setErrors({ form: 'E-mail ou senha inválidos' })
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -105,6 +114,8 @@ function LoginForm() {
       >
         {loading ? <span className="spinner" /> : 'Entrar'}
       </button>
+
+      {errors.form && <span className="form-error" style={{ display: 'block', textAlign: 'center', marginTop: '0.5rem' }}>{errors.form}</span>}
 
       <div className="form-footer">
         Não tem uma conta? <Link to="/cadastro">Cadastre-se</Link>

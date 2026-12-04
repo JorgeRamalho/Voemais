@@ -1,207 +1,7 @@
 /* ============================================
-   VOE MAIS — Complete Stylesheet
+   VOE MAIS — Components & Pages
+   Tokens e base: src/styles/tokens.css, base.css
    ============================================ */
-
-/* ---- Google Fonts ---- */
-@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
-
-/* ============================================
-   1. CSS Custom Properties (Theme)
-   ============================================ */
-:root {
-  /* Primary palette — Deep Aviation Blue */
-  --color-primary: #00214D;
-  --color-primary-light: #0055B3;
-  --color-primary-dark: #001233;
-
-  /* Secondary — Electric Sky Blue */
-  --color-secondary: #0077FF;
-  --color-secondary-light: #4DB8FF;
-
-  /* Accent — Sunset Orange (mais vivo) */
-  --color-accent: #FF6B00;
-  --color-accent-light: #FFA94D;
-  --color-accent-dark: #CC5500;
-
-  /* Extra accent — Vibrant Teal */
-  --color-teal: #00D4AA;
-  --color-teal-light: #5EEAD4;
-
-  /* Sky tones — mais saturados */
-  --color-sky-light: #E0F2FE;
-  --color-sky-mid: #7DD3FC;
-  --color-sky-dark: #38BDF8;
-
-  /* Neutrals */
-  --color-bg: #EFF6FF;
-  --color-surface: #FFFFFF;
-  --color-text: #0F172A;
-  --color-text-light: #475569;
-  --color-text-muted: #94A3B8;
-  --color-border: #CBD5E1;
-  --color-border-light: #E2E8F0;
-
-  /* Semantic — mais vivos */
-  --color-success: #10B981;
-  --color-error: #EF4444;
-  --color-warning: #F59E0B;
-  --color-info: #3B82F6;
-
-  /* Shadows */
-  --shadow-sm: 0 1px 3px rgba(0, 33, 77, 0.08);
-  --shadow-md: 0 4px 12px rgba(0, 33, 77, 0.12);
-  --shadow-lg: 0 8px 30px rgba(0, 33, 77, 0.16);
-  --shadow-xl: 0 16px 48px rgba(0, 33, 77, 0.2);
-
-  /* Typography */
-  --font-primary: 'Poppins', 'Segoe UI', sans-serif;
-  --font-secondary: 'Inter', 'Segoe UI', sans-serif;
-
-  /* Font sizes (modular scale 1.25) */
-  --text-xs: 0.75rem;     /* 12px */
-  --text-sm: 0.875rem;    /* 14px */
-  --text-base: 1rem;      /* 16px */
-  --text-lg: 1.125rem;    /* 18px */
-  --text-xl: 1.25rem;     /* 20px */
-  --text-2xl: 1.5rem;     /* 24px */
-  --text-3xl: 1.875rem;   /* 30px */
-  --text-4xl: 2.25rem;    /* 36px */
-  --text-5xl: 3rem;       /* 48px */
-  --text-6xl: 3.75rem;    /* 60px */
-
-  /* Spacing */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.25rem;
-  --space-6: 1.5rem;
-  --space-8: 2rem;
-  --space-10: 2.5rem;
-  --space-12: 3rem;
-  --space-16: 4rem;
-  --space-20: 5rem;
-  --space-24: 6rem;
-
-  /* Border radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
-  --radius-xl: 24px;
-  --radius-full: 9999px;
-
-  /* Transitions */
-  --transition-fast: 0.15s ease;
-  --transition-base: 0.25s ease;
-  --transition-slow: 0.4s ease;
-
-  /* Gradients — mais dramáticos */
-  --gradient-primary: linear-gradient(135deg, #00214D, #0055B3, #0077FF);
-  --gradient-accent: linear-gradient(135deg, #FF6B00, #FFA94D);
-  --gradient-sky: linear-gradient(135deg, #E0F2FE, #FFFFFF);
-  --gradient-hero: linear-gradient(135deg, #001233 0%, #00214D 40%, #0055B3 70%, #0077FF 100%);
-  --gradient-card: linear-gradient(135deg, #FFFFFF, #EFF6FF);
-  --gradient-dark: linear-gradient(135deg, #001233, #00214D);
-  --gradient-teal: linear-gradient(135deg, #00D4AA, #5EEAD4);
-}
-
-/* ============================================
-   2. Reset & Base
-   ============================================ */
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-body {
-  font-family: var(--font-secondary);
-  font-size: var(--text-base);
-  line-height: 1.6;
-  color: var(--color-text);
-  background: var(--color-bg);
-  min-height: 100vh;
-}
-
-img, svg {
-  max-width: 100%;
-  height: auto;
-  display: block;
-}
-
-a {
-  color: var(--color-secondary);
-  text-decoration: none;
-  transition: color var(--transition-fast);
-}
-
-a:hover {
-  color: var(--color-primary-light);
-}
-
-ul, ol {
-  list-style: none;
-}
-
-input, button, textarea, select {
-  font-family: inherit;
-  font-size: inherit;
-}
-
-/* ============================================
-   3. Typography
-   ============================================ */
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-primary);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--color-primary);
-}
-
-h1 { font-size: var(--text-5xl); letter-spacing: -0.02em; }
-h2 { font-size: var(--text-4xl); letter-spacing: -0.01em; }
-h3 { font-size: var(--text-3xl); }
-h4 { font-size: var(--text-2xl); }
-h5 { font-size: var(--text-xl); }
-h6 { font-size: var(--text-lg); }
-
-p {
-  margin-bottom: var(--space-4);
-  color: var(--color-text-light);
-}
-
-.text-gradient {
-  background: var(--gradient-primary);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.text-accent {
-  color: var(--color-accent);
-}
-
-.text-muted {
-  color: var(--color-text-muted);
-}
-
-.text-sm { font-size: var(--text-sm); }
-.text-xs { font-size: var(--text-xs); }
-.text-lg { font-size: var(--text-lg); }
-.text-xl { font-size: var(--text-xl); }
-
-.font-bold { font-weight: 700; }
-.font-medium { font-weight: 500; }
-.font-light { font-weight: 300; }
-
-.text-center { text-align: center; }
-.text-uppercase { text-transform: uppercase; letter-spacing: 0.05em; }
 
 /* ============================================
    4. Layout
@@ -1313,18 +1113,19 @@ p {
 /* Search Tabs */
 .search-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--space-1);
   margin-bottom: var(--space-4);
   background: rgba(255, 255, 255, 0.1);
   border-radius: var(--radius-md);
   padding: 4px;
-  max-width: 400px;
+  max-width: min(720px, 100%);
   margin-left: auto;
   margin-right: auto;
 }
 
 .search-tab {
-  flex: 1;
+  flex: 1 1 auto;
   padding: var(--space-2) var(--space-4);
   border: none;
   border-radius: var(--radius-sm);
