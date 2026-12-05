@@ -3,9 +3,11 @@ import type { PlanoVoo } from '../types'
 export const planosDisponiveis: PlanoVoo[] = [
   {
     id: 'basico',
-    nome: 'Básico',
+    nome: 'Bronze',
     descricao: 'Ideal para viajantes ocasionais',
-    preco: 0,
+    preco: 39.9,
+    emoji: '🥉',
+    tier: 'bronze',
     beneficios: [
       'Reservas de voos nacionais',
       'Busca de hotéis',
@@ -16,11 +18,13 @@ export const planosDisponiveis: PlanoVoo[] = [
   },
   {
     id: 'plus',
-    nome: 'Plus',
+    nome: 'Prata',
     descricao: 'Para quem viaja com frequência',
-    preco: 49.9,
+    preco: 79.9,
+    emoji: '🥈',
+    tier: 'prata',
     beneficios: [
-      'Tudo do plano Básico',
+      'Tudo do plano Bronze',
       'Bagagem inclusa (1 mala)',
       'Prioridade no check-in',
       'Milhas em dobro',
@@ -29,11 +33,13 @@ export const planosDisponiveis: PlanoVoo[] = [
   },
   {
     id: 'premium',
-    nome: 'Premium',
+    nome: 'Ouro',
     descricao: 'Experiência completa de viagem',
-    preco: 129.9,
+    preco: 109.9,
+    emoji: '🥇',
+    tier: 'ouro',
     beneficios: [
-      'Tudo do plano Plus',
+      'Tudo do plano Prata',
       'Voos internacionais com desconto',
       'Acesso a salas VIP',
       'Concierge dedicado',
@@ -41,3 +47,7 @@ export const planosDisponiveis: PlanoVoo[] = [
     ],
   },
 ]
+
+export function getPlanoNome(id: string): string {
+  return planosDisponiveis.find((p) => p.id === id)?.nome ?? id
+}

@@ -1,3 +1,6 @@
+/** Incremente ao alterar políticas para solicitar novo consentimento. */
+export const LEGAL_POLICY_VERSION = '1'
+
 export type LegalTabId = 'privacidade' | 'termos' | 'cookies' | 'lgpd'
 
 export interface LegalTab {

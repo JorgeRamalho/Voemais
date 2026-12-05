@@ -1,19 +1,14 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { openLegalPolicy } from './LegalPolicyHost'
+import { openLegalPolicy } from '../lib/openLegalPolicy'
 import type { RegisterData, FormErrors } from '../types'
 import { useAuth } from '../context/useAuth'
+import { planosDisponiveis } from '../data/planos'
 
 const estados = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
   'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
   'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
-]
-
-const planos = [
-  { id: 'basico', nome: 'Básico', descricao: 'Voos nacionais econômicos' },
-  { id: 'plus', nome: 'Plus', descricao: 'Voos nacionais + bagagem' },
-  { id: 'premium', nome: 'Premium', descricao: 'Voos internacionais + prioridade' },
 ]
 
 const tiposSanguineos = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
@@ -359,7 +354,7 @@ function RegisterForm() {
           <div className="form-group">
             <label className="form-label" htmlFor="plano">Selecione seu Plano *</label>
             <select id="plano" name="plano" className="form-select" value={formData.plano} onChange={handleChange}>
-              {planos.map((p) => <option key={p.id} value={p.id}>{p.nome} — {p.descricao}</option>)}
+              {planosDisponiveis.map((p) => <option key={p.id} value={p.id}>{p.nome} — {p.descricao}</option>)}
             </select>
           </div>
 

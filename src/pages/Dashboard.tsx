@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import type { Movimentacao } from '../types'
 import { useAuth } from '../context/useAuth'
+import { getPlanoNome } from '../data/planos'
 
 const mockMovimentacoes: Movimentacao[] = [
   { id: 'MOV-001', data: '15/06/2025', descricao: 'Passagem GRU-JFK', tipo: 'debito', valor: 2450.00, status: 'Confirmado' },
@@ -57,7 +58,7 @@ function Dashboard() {
                 <div>
                   <h3 style={{ marginBottom: '0.25rem' }}>{user.nome} {user.sobrenome}</h3>
                   <p style={{ margin: 0, fontSize: '0.875rem' }}>
-                    Matrícula: <strong>{user.matricula}</strong> &nbsp;|&nbsp; Plano: <strong>{user.plano}</strong>
+                    Matrícula: <strong>{user.matricula}</strong> &nbsp;|&nbsp; Plano: <strong>{getPlanoNome(user.plano)}</strong>
                   </p>
                   <p style={{ margin: '0.25rem 0 0', fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
                     {user.email} &nbsp;|&nbsp; {user.telefone}

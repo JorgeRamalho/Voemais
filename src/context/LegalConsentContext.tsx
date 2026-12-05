@@ -1,22 +1,17 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
   type ReactNode,
 } from 'react'
+import { LEGAL_POLICY_VERSION } from '../data/legalDocuments'
+import {
+  LegalConsentContext,
+  type StoredConsent,
+} from './legal-consent-context'
 
 const STORAGE_KEY = 'voemais-legal-consent'
-
-export type ConsentChoice = 'accepted' | 'rejected'
-
-export interface StoredConsent {
-  choice: ConsentChoice
-  analytics: boolean
-  updatedAt: string
-}
 
 function readConsent(): StoredConsent | null {
   try {
@@ -24,6 +19,7 @@ function readConsent(): StoredConsent | null {
     if (!raw) return null
     const parsed = JSON.parse(raw) as StoredConsent
     if (parsed.choice !== 'accepted' && parsed.choice !== 'rejected') return null
+    if (parsed.policyVersion !== LEGAL_POLICY_VERSION) return null
     return parsed
   } catch {
     return null
@@ -35,43 +31,32 @@ function writeConsent(data: StoredConsent) {
   window.dispatchEvent(new Event('voemais:consent-changed'))
 }
 
-interface LegalConsentContextValue {
-  consent: StoredConsent | null
-  ready: boolean
-  needsPrompt: boolean
-  acceptAll: () => void
-  rejectOptional: () => void
-  resetConsent: () => void
-}
-
-const LegalConsentContext = createContext<LegalConsentContextValue | null>(null)
-
 export function LegalConsentProvider({ children }: { children: ReactNode }) {
-  const [consent, setConsent] = useState<StoredConsent | null>(null)
-  const [ready, setReady] = useState(false)
-
-  const sync = useCallback(() => setConsent(readConsent()), [])
+  const [consent, setConsent] = useState<StoredConsent | null>(() => readConsent())
+  const [ready] = useState(true)
+  /** Reexibe o aviso a cada abertura, inicialização ou atualização da página. */
+  const [dismissedThisVisit, setDismissedThisVisit] = useState(false)
 
   useEffect(() => {
-    sync()
-    setReady(true)
-    const onStorage = () => sync()
+    const onStorage = () => setConsent(readConsent())
     window.addEventListener('voemais:consent-changed', onStorage)
     window.addEventListener('storage', onStorage)
     return () => {
       window.removeEventListener('voemais:consent-changed', onStorage)
       window.removeEventListener('storage', onStorage)
     }
-  }, [sync])
+  }, [])
 
   const acceptAll = useCallback(() => {
     const next: StoredConsent = {
       choice: 'accepted',
       analytics: true,
       updatedAt: new Date().toISOString(),
+      policyVersion: LEGAL_POLICY_VERSION,
     }
     writeConsent(next)
     setConsent(next)
+    setDismissedThisVisit(true)
   }, [])
 
   const rejectOptional = useCallback(() => {
@@ -79,14 +64,17 @@ export function LegalConsentProvider({ children }: { children: ReactNode }) {
       choice: 'rejected',
       analytics: false,
       updatedAt: new Date().toISOString(),
+      policyVersion: LEGAL_POLICY_VERSION,
     }
     writeConsent(next)
     setConsent(next)
+    setDismissedThisVisit(true)
   }, [])
 
   const resetConsent = useCallback(() => {
     localStorage.removeItem(STORAGE_KEY)
     setConsent(null)
+    setDismissedThisVisit(false)
     window.dispatchEvent(new Event('voemais:consent-changed'))
   }, [])
 
@@ -94,19 +82,13 @@ export function LegalConsentProvider({ children }: { children: ReactNode }) {
     () => ({
       consent,
       ready,
-      needsPrompt: ready && consent === null,
+      needsPrompt: ready && !dismissedThisVisit,
       acceptAll,
       rejectOptional,
       resetConsent,
     }),
-    [consent, ready, acceptAll, rejectOptional, resetConsent],
+    [consent, ready, dismissedThisVisit, acceptAll, rejectOptional, resetConsent],
   )
 
   return <LegalConsentContext.Provider value={value}>{children}</LegalConsentContext.Provider>
-}
-
-export function useLegalConsent() {
-  const ctx = useContext(LegalConsentContext)
-  if (!ctx) throw new Error('useLegalConsent must be used within LegalConsentProvider')
-  return ctx
 }

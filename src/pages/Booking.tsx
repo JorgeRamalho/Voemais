@@ -13,9 +13,27 @@ import {
   validateRestaurantSearch,
 } from '../utils/validation'
 
+function searchModeFromState(state: unknown): SearchMode | null {
+  const mode = (state as { mode?: SearchMode } | null)?.mode
+  if (!mode) return null
+  return SEARCH_TABS.some((tab) => tab.id === mode) ? mode : null
+}
+
+function searchModeFromSearch(search: string): SearchMode | null {
+  const tipo = new URLSearchParams(search).get('tipo')
+  if (!tipo) return null
+  return SEARCH_TABS.some((tab) => tab.id === tipo) ? (tipo as SearchMode) : null
+}
+
+function resolveSearchMode(state: unknown, search: string): SearchMode {
+  return searchModeFromState(state) ?? searchModeFromSearch(search) ?? 'flights'
+}
+
 function Booking() {
   const location = useLocation()
-  const [mode, setMode] = useState<SearchMode>('flights')
+  const [mode, setMode] = useState<SearchMode>(
+    () => resolveSearchMode(location.state, location.search),
+  )
   const [searching, setSearching] = useState(false)
   const [showResults, setShowResults] = useState(false)
   const [searchErrors, setSearchErrors] = useState<FormErrors>({})
@@ -49,9 +67,15 @@ function Booking() {
   })
 
   useEffect(() => {
-    const state = location.state as { mode?: SearchMode } | null
-    if (state?.mode) setMode(state.mode)
-  }, [location.state])
+    const fromNav = resolveSearchMode(location.state, location.search)
+    let cancelled = false
+    queueMicrotask(() => {
+      if (!cancelled) setMode(fromNav)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [location.state, location.search])
 
   const activeSubmitLabel = SEARCH_TABS.find(tab => tab.id === mode)?.submitLabel ?? 'Buscar'
   const activeTabLabel = SEARCH_TABS.find(tab => tab.id === mode)?.label ?? 'Serviço'

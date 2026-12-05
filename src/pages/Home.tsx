@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import type { FormErrors } from '../types'
-import Logo from '../components/Logo'
 import Carousel from '../components/Carousel'
 import PlanosSection from '../components/PlanosSection'
 import ContatoSection from '../components/ContatoSection'
-import LegalConsentBanner from '../components/LegalConsentBanner'
 import { bookingService } from '../services/booking.service'
 import { SEARCH_TABS, type SearchMode } from '../constants/searchTabs'
 import {
@@ -23,7 +21,7 @@ const features = [
   { icon: '🛩️', bg: 'blue', title: 'Cadastro Simplificado', desc: 'Matrícula rápida e intuitiva. Preencha seus dados em poucos minutos e comece a voar.' },
   { icon: '🛂', bg: 'teal', title: 'Segurança Total', desc: 'Seus dados protegidos com criptografia de ponta a ponta. Conformidade com a LGPD.' },
   { icon: '📈', bg: 'green', title: 'Painel Completo', desc: 'Acompanhe seus voos, histórico, milhas e muito mais em um só lugar.' },
-  { icon: '💎', bg: 'gold', title: 'Planos Flexíveis', desc: 'Do básico ao premium. Escolha o plano que se adapta ao seu estilo de voar.' },
+  { icon: '💎', bg: 'gold', title: 'Planos Flexíveis', desc: 'Do Bronze ao Ouro. Escolha o plano que se adapta ao seu estilo de voar.' },
   { icon: '🗺️', bg: 'purple', title: 'Destinos Globais', desc: 'Conecte-se com os principais aeroportos nacionais e internacionais.' },
   { icon: '🎧', bg: 'blue', title: 'Suporte 24h', desc: 'Equipe dedicada pronta para ajudar você em qualquer momento da jornada.' },
 ]
@@ -169,8 +167,6 @@ function Home() {
   return (
     <main className="main-content" id="main-content">
       <Carousel />
-
-      <LegalConsentBanner />
 
       <div className="container search-box-overlap">
         <div className="search-box">
@@ -417,10 +413,6 @@ function Home() {
         <div className="hero-decoration" />
       </section>
 
-      <section style={{ padding: '3rem 0 2rem', background: 'var(--color-surface)', borderBottom: '1px solid var(--color-border-light)' }}>
-        <div className="container"><Logo size="lg" /></div>
-      </section>
-
       <section className="features" id="recursos">
         <div className="container">
           <div className="features-header">
@@ -452,7 +444,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="quick-register">
+      <section className="quick-register" id="cadastro-rapido">
         <div className="container">
           <div className="quick-register-inner">
             <div className="quick-register-info">

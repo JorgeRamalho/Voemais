@@ -25,10 +25,17 @@ test.describe('Home Page', () => {
     await expect(page.getByRole('heading', { name: /Escolha seu Plano/i })).toBeVisible()
   })
 
-  test('should show contato section', async ({ page }) => {
+  test('should show contato section on home', async ({ page }) => {
     await page.goto('/#contato')
     await expect(page.locator('#contato')).toBeVisible()
     await expect(page.getByRole('heading', { name: /Fale Conosco/i })).toBeVisible()
+  })
+
+  test('should load fale conosco page', async ({ page }) => {
+    await page.goto('/contato')
+    await expect(page).toHaveURL(/\/contato/)
+    await expect(page.getByRole('heading', { name: /Fale Conosco/i, level: 1 })).toBeVisible()
+    await expect(page.getByRole('button', { name: /Enviar Mensagem/i })).toBeVisible()
   })
 })
 

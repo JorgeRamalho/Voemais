@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo'
+import { APP_ROUTES, CONTACT_PAGE, HOME_SECTIONS } from '../data/siteMap'
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -20,16 +21,32 @@ function Header() {
           {menuOpen ? '✕' : '☰'}
         </button>
 
-        <nav className={`header-nav ${menuOpen ? 'open' : ''}`}>
-          <Link to="/" className={isActive('/') ? 'active' : ''}>🏠 Início</Link>
-          <Link to="/reservas" className={isActive('/reservas') ? 'active' : ''}>✈️ Reservas</Link>
-          <Link to="/#recursos" className={isActive('/recursos') ? 'active' : ''}>Recursos</Link>
-          <Link to="/#planos" className={isActive('/planos') ? 'active' : ''}>Planos</Link>
+        <nav className={`header-nav ${menuOpen ? 'open' : ''}`} aria-label="Principal">
+          <Link to={APP_ROUTES[0].href} className={isActive('/') ? 'active' : ''}>
+            <span aria-hidden="true">🏠 </span>
+            {APP_ROUTES[0].label}
+          </Link>
+          <Link to={APP_ROUTES[1].href} className={isActive('/reservas') ? 'active' : ''}>
+            <span aria-hidden="true">✈️ </span>
+            {APP_ROUTES[1].label}
+          </Link>
+          {HOME_SECTIONS.slice(0, 2).map((section) => (
+            <Link key={section.id} to={section.href}>
+              {section.label}
+            </Link>
+          ))}
+          <Link to={CONTACT_PAGE.href} className={isActive('/contato') ? 'active' : ''}>
+            {CONTACT_PAGE.label}
+          </Link>
         </nav>
 
         <div className="header-actions">
-          <Link to="/login" className="btn btn-outline btn-sm">Entrar</Link>
-          <Link to="/cadastro" className="btn btn-primary btn-sm btn-primary-mobile">Cadastrar</Link>
+          <Link to={APP_ROUTES[2].href} className="btn btn-outline btn-sm">
+            {APP_ROUTES[2].label}
+          </Link>
+          <Link to={APP_ROUTES[3].href} className="btn btn-primary btn-sm btn-primary-mobile">
+            {APP_ROUTES[3].label}
+          </Link>
         </div>
       </div>
     </header>

@@ -1,20 +1,13 @@
-import { openLegalPolicy } from './LegalPolicyHost'
-import type { LegalTabId } from '../data/legalDocuments'
-import { useLegalConsent } from '../context/LegalConsentContext'
-
-const ITEMS: { id: LegalTabId; label: string }[] = [
-  { id: 'privacidade', label: 'Privacidade' },
-  { id: 'termos', label: 'Termos' },
-  { id: 'cookies', label: 'Cookies' },
-  { id: 'lgpd', label: 'LGPD' },
-]
+import { LEGAL_FOOTER_ITEMS } from '../data/siteMap'
+import { openLegalPolicy } from '../lib/openLegalPolicy'
+import { useLegalConsent } from '../context/useLegalConsent'
 
 function LegalFooterLinks() {
   const { resetConsent } = useLegalConsent()
 
   return (
   <div className="footer-legal-actions">
-      {ITEMS.map((item) => (
+      {LEGAL_FOOTER_ITEMS.map((item) => (
         <button
           key={item.id}
           type="button"

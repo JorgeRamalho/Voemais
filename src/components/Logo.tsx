@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 interface LogoProps {
   showSlogan?: boolean
   size?: 'sm' | 'md' | 'lg'
@@ -10,7 +12,7 @@ function Logo({ showSlogan = true, size = 'md' }: LogoProps) {
   const goldId = `logoGold-${size}`
 
   return (
-    <a href="/" className="logo" style={{ textDecoration: 'none' }}>
+    <Link to="/" className="logo" style={{ textDecoration: 'none' }} title="Voe Mais — Início">
       <svg
         className="logo-icon"
         width={iconSize}
@@ -44,7 +46,7 @@ function Logo({ showSlogan = true, size = 'md' }: LogoProps) {
         </div>
         {showSlogan && <span className="logo-slogan">Sua Jornada Começa Aqui</span>}
       </div>
-    </a>
+    </Link>
   )
 }
 

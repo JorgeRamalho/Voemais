@@ -488,7 +488,7 @@
 
 .footer-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr 1fr;
+  grid-template-columns: minmax(0, 2fr) repeat(4, minmax(0, 1fr));
   gap: var(--space-10);
   margin-bottom: var(--space-12);
 }
@@ -516,11 +516,17 @@
   color: var(--color-accent);
 }
 
+.footer-column h3,
 .footer-column h4 {
   color: var(--color-white, #FFFFFF);
   font-size: var(--text-base);
   margin-bottom: var(--space-4);
   font-weight: 600;
+}
+
+.footer-column nav {
+  display: flex;
+  flex-direction: column;
 }
 
 .footer-column a {
@@ -574,6 +580,12 @@
   color: rgba(255, 255, 255, 0.5);
   font-size: var(--text-xs);
   margin: 0;
+}
+
+@media (max-width: 1024px) {
+  .footer-grid {
+    grid-template-columns: 1fr 1fr;
+  }
 }
 
 @media (max-width: 768px) {

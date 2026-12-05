@@ -31,7 +31,7 @@ const mockUser: User = {
   emergenciaContato: 'Maria Silva',
   emergenciaTelefone: '(11) 97777-6666',
   dataCadastro: new Date().toLocaleDateString('pt-BR'),
-  plano: 'Premium',
+  plano: 'premium',
   status: 'active',
 }
 

@@ -61,11 +61,15 @@ export interface FormErrors {
   [key: string]: string;
 }
 
+export type PlanoTier = 'bronze' | 'prata' | 'ouro';
+
 export type PlanoVoo = {
   id: string;
   nome: string;
   descricao: string;
   preco: number;
+  emoji: string;
+  tier: PlanoTier;
   beneficios: string[];
 };
 

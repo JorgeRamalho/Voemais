@@ -1,6 +1,6 @@
 import type { LegalTabId } from '../data/legalDocuments'
-import { useLegalConsent } from '../context/LegalConsentContext'
-import { openLegalPolicy } from './LegalPolicyHost'
+import { useLegalConsent } from '../context/useLegalConsent'
+import { openLegalPolicy } from '../lib/openLegalPolicy'
 
 function LegalConsentBanner() {
   const { needsPrompt, acceptAll, rejectOptional, ready } = useLegalConsent()
