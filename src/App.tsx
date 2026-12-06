@@ -13,6 +13,8 @@ import Register from './pages/Register'
 import Dashboard from './pages/Dashboard'
 import Booking from './pages/Booking'
 import Contact from './pages/Contact'
+import Help from './pages/Help'
+import NotFound from './pages/NotFound'
 
 function App() {
   return (
@@ -56,11 +58,31 @@ function App() {
             }
           />
           <Route
-            path="*"
+            path="/ajuda"
+            element={
+              <>
+                <Header />
+                <Help />
+                <Footer />
+              </>
+            }
+          />
+          <Route
+            path="/"
             element={
               <>
                 <Header />
                 <Home />
+                <Footer />
+              </>
+            }
+          />
+          <Route
+            path="*"
+            element={
+              <>
+                <Header />
+                <NotFound />
                 <Footer />
               </>
             }

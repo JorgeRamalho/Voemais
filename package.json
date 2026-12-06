@@ -13,6 +13,8 @@
     "preview": "npm run preview -w config",
     "test:e2e:install": "npm run test:e2e:install -w config",
     "test:e2e": "npm run test:e2e -w config",
+    "test:e2e:search": "npm run test:e2e:search -w config",
+    "test:e2e:external": "npm run test:e2e:external -w config",
     "test:e2e:ui": "npm run test:e2e:ui -w config",
     "test:e2e:report": "npm run test:e2e:report -w config"
   }

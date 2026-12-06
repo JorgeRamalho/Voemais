@@ -1,9 +1,15 @@
+import { Link } from 'react-router-dom'
+import AuthBackHome from '../components/AuthBackHome'
 import Logo from '../components/Logo'
 import LoginForm from '../components/LoginForm'
+import { usePageTitle } from '../utils/usePageTitle'
 
 function Login() {
+  usePageTitle('Entrar — Voe Mais')
+
   return (
-    <div className="auth-page">
+    <main className="auth-page" id="main-content">
+      <AuthBackHome />
       <div className="auth-container">
         <div className="auth-header">
           <Logo size="lg" />
@@ -13,8 +19,11 @@ function Login() {
         <div className="auth-form-card">
           <LoginForm />
         </div>
+        <p className="auth-footer-text">
+          Prefere explorar antes? <Link to="/">Ir para a página inicial</Link>
+        </p>
       </div>
-    </div>
+    </main>
   )
 }
 

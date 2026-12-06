@@ -6,7 +6,6 @@ export const planosDisponiveis: PlanoVoo[] = [
     nome: 'Bronze',
     descricao: 'Ideal para viajantes ocasionais',
     preco: 39.9,
-    emoji: '🥉',
     tier: 'bronze',
     beneficios: [
       'Reservas de voos nacionais',
@@ -21,7 +20,6 @@ export const planosDisponiveis: PlanoVoo[] = [
     nome: 'Prata',
     descricao: 'Para quem viaja com frequência',
     preco: 79.9,
-    emoji: '🥈',
     tier: 'prata',
     beneficios: [
       'Tudo do plano Bronze',
@@ -36,7 +34,6 @@ export const planosDisponiveis: PlanoVoo[] = [
     nome: 'Ouro',
     descricao: 'Experiência completa de viagem',
     preco: 109.9,
-    emoji: '🥇',
     tier: 'ouro',
     beneficios: [
       'Tudo do plano Prata',

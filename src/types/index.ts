@@ -68,7 +68,6 @@ export type PlanoVoo = {
   nome: string;
   descricao: string;
   preco: number;
-  emoji: string;
   tier: PlanoTier;
   beneficios: string[];
 };

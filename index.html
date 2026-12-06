@@ -65,14 +65,53 @@
     <div id="root"></div>
     <script>
       (function () {
+        var LOCAL_HOSTS = { "127.0.0.1": 1, localhost: 1, "::1": 1 };
+        var SPA_ROUTES = [
+          "/",
+          "/login",
+          "/cadastro",
+          "/dashboard",
+          "/reservas",
+          "/contato",
+          "/ajuda",
+        ];
         var VITE = "http://127.0.0.1:5173";
+
+        function isLocalHttp(host, protocol) {
+          return !!LOCAL_HOSTS[host] && protocol.indexOf("http") === 0;
+        }
+
+        /** Live Server costuma abrir /index.html ou /pasta-do-projeto/index.html — o Vite usa só rotas da SPA. */
+        function spaPathname(pathname) {
+          var path = (pathname || "/").replace(/\/index\.html$/i, "") || "/";
+          if (path.length > 1 && path.charAt(path.length - 1) === "/") {
+            path = path.slice(0, -1);
+          }
+          if (path === "/" || SPA_ROUTES.indexOf(path) !== -1) return path;
+          var i;
+          for (i = 0; i < SPA_ROUTES.length; i++) {
+            var route = SPA_ROUTES[i];
+            if (route !== "/" && path.slice(-route.length) === route) return route;
+          }
+          var segments = path.split("/").filter(Boolean);
+          if (segments.length === 1) return "/";
+          return "/";
+        }
+
         var port = location.port;
         var host = location.hostname;
         var onVite = port === "5173" || port === "4173";
-        var onLocalHttp =
-          (host === "127.0.0.1" || host === "localhost") &&
-          location.protocol.startsWith("http");
-        if (!onLocalHttp || onVite || !port) return;
+        var spaPath = spaPathname(location.pathname);
+
+        if (onVite && spaPath !== location.pathname) {
+          history.replaceState(
+            null,
+            "",
+            spaPath + location.search + location.hash
+          );
+        }
+
+        if (!isLocalHttp(host, location.protocol) || onVite || !port) return;
 
         function showLiveServerHelp() {
           var root = document.getElementById("root");
@@ -89,7 +128,7 @@
             "</a></p></main>";
         }
 
-        var target = VITE + location.pathname + location.search + location.hash;
+        var target = VITE + spaPath + location.search + location.hash;
         fetch(VITE + "/api/health", { cache: "no-store" })
           .then(function (r) {
             return r.ok ? r.json() : Promise.reject();
@@ -101,10 +140,11 @@
       })();
     </script>
     <script type="module">
+      var LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
       var p = location.port;
       var h = location.hostname;
       var live =
-        (h === "127.0.0.1" || h === "localhost") &&
+        LOCAL_HOSTS.has(h) &&
         location.protocol.startsWith("http") &&
         p &&
         p !== "5173" &&

@@ -1,4 +1,10 @@
+import { primaryCityFromLabel } from '../data/brazilRegions'
+import { foldPlace } from '../data/places'
 import type { FormErrors } from '../types'
+
+function foldCompareCity(value: string): string {
+  return foldPlace(primaryCityFromLabel(value.trim()))
+}
 
 export function isValidEmail(email: string): boolean {
   return /\S+@\S+\.\S+/.test(email)
@@ -38,7 +44,9 @@ export function isAfterDate(start: string, end: string): boolean {
 }
 
 export function todayISO(): string {
-  return new Date().toISOString().split('T')[0]
+  const now = new Date()
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000)
+  return local.toISOString().split('T')[0]
 }
 
 export function validateFlightSearch(data: {
@@ -46,17 +54,31 @@ export function validateFlightSearch(data: {
   destino: string
   dataIda: string
   dataVolta: string
+  passageiros?: string
+  comVolta?: boolean
 }): FormErrors {
   const errors: FormErrors = {}
   if (!data.origem.trim()) errors.origem = 'Origem é obrigatória'
   if (!data.destino.trim()) errors.destino = 'Destino é obrigatório'
-  if (data.origem.trim() && data.destino.trim() && data.origem.toLowerCase() === data.destino.toLowerCase()) {
-    errors.destino = 'Destino deve ser diferente da origem'
+  if (data.origem.trim() && data.destino.trim()) {
+    const originKey = foldCompareCity(data.origem)
+    const destKey = foldCompareCity(data.destino)
+    if (originKey && originKey === destKey) {
+      errors.destino = 'Destino deve ser diferente da origem'
+    }
   }
   if (!data.dataIda) errors.dataIda = 'Data de ida é obrigatória'
   else if (!isFutureOrToday(data.dataIda)) errors.dataIda = 'Data de ida não pode ser no passado'
-  if (data.dataVolta && !isAfterDate(data.dataIda, data.dataVolta)) {
+  if (data.comVolta) {
+    if (!data.dataVolta) errors.dataVolta = 'Data de volta é obrigatória'
+    else if (!isAfterDate(data.dataIda, data.dataVolta)) {
+      errors.dataVolta = 'Data de volta deve ser após a ida'
+    }
+  } else if (data.dataVolta && !isAfterDate(data.dataIda, data.dataVolta)) {
     errors.dataVolta = 'Data de volta deve ser após a ida'
+  }
+  if (!data.passageiros?.trim()) {
+    errors.passageiros = 'Selecione a quantidade de passageiros'
   }
   return errors
 }
@@ -123,7 +145,9 @@ export function validateQuickRegister(data: {
   telefone: string
 }): FormErrors {
   const errors: FormErrors = {}
-  if (!data.nome.trim()) errors.nome = 'Nome é obrigatório'
+  const nome = data.nome.trim()
+  if (!nome) errors.nome = 'Nome é obrigatório'
+  else if (nome.split(/\s+/).length < 2) errors.nome = 'Informe nome e sobrenome'
   if (!data.email.trim()) errors.email = 'E-mail é obrigatório'
   else if (!isValidEmail(data.email)) errors.email = 'E-mail inválido'
   if (data.telefone && !isValidPhone(data.telefone)) errors.telefone = 'Telefone inválido'

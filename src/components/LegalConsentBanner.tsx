@@ -14,7 +14,7 @@ function LegalConsentBanner() {
       <div className="legal-consent-scrim" aria-hidden="true" />
       <section
         className="legal-consent-popup"
-        role="dialog"
+        role="region"
         aria-labelledby="legal-consent-title"
         aria-describedby="legal-consent-desc"
       >

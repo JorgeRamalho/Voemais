@@ -13,9 +13,15 @@ export interface SiteLink {
   description?: string
   /** Query sem `?` — ex.: `tipo=flights` */
   search?: string
+  /** Âncora na página — ex.: `#busca` */
+  hash?: string
   /** Estado do React Router (ex.: aba de reserva) */
   state?: { mode?: SearchMode }
 }
+
+/** Âncora do formulário de busca na Home */
+export const HOME_SEARCH_ID = 'busca'
+export const HOME_SEARCH_HASH = `#${HOME_SEARCH_ID}`
 
 export const SITE_BRAND = {
   name: 'Voe Mais',
@@ -96,32 +102,44 @@ export const APP_ROUTES: SiteLink[] = [
     kind: 'route',
     description: 'Página dedicada de contato e suporte',
   },
+  {
+    id: 'ajuda',
+    label: 'Central de Ajuda',
+    href: '/ajuda',
+    kind: 'route',
+    description: 'FAQ, orientações e dicas',
+  },
 ]
 
-/** Âncoras da landing (Home) */
+/** Seções da Home — rota `/` + âncora para scroll preciso */
 export const HOME_SECTIONS: SiteLink[] = [
   {
     id: 'recursos',
     label: 'Recursos',
-    href: '/#recursos',
-    kind: 'hash',
+    href: '/',
+    kind: 'route',
+    hash: '#recursos',
     description: 'Funcionalidades do portal',
   },
   {
     id: 'planos',
     label: 'Planos',
-    href: '/#planos',
-    kind: 'hash',
+    href: '/',
+    kind: 'route',
+    hash: '#planos',
     description: 'Compare Bronze, Prata e Ouro',
   },
-  {
-    id: 'cadastro-rapido',
-    label: 'Pré-cadastro',
-    href: '/#cadastro-rapido',
-    kind: 'hash',
-    description: 'Formulário rápido na página inicial',
-  },
 ]
+
+/** Busca na Home (caixa de reservas) */
+export const HOME_RESERVAR_LINK: SiteLink = {
+  id: 'reservar',
+  label: 'Reservar',
+  href: '/',
+  kind: 'route',
+  hash: HOME_SEARCH_HASH,
+  description: 'Ir até a busca de voos e serviços',
+}
 
 /** Página dedicada Fale Conosco */
 export const CONTACT_PAGE: SiteLink = APP_ROUTES[5]
@@ -158,14 +176,14 @@ export const FOOTER_BRAND_LINKS: SiteLink[] = [
   APP_ROUTES[3],
 ]
 
-/** Serviços — cada link abre Reservas na aba correta */
+/** Serviços — cada link leva à busca na Home na aba correta */
 export const SERVICE_LINKS: SiteLink[] = SEARCH_TABS.map((tab) => ({
   id: `service-${tab.id}`,
   label: tab.label,
-  href: '/reservas',
+  href: '/',
   kind: 'route' as const,
   search: `tipo=${tab.id}`,
-  state: { mode: tab.id as SearchMode },
+  hash: HOME_SEARCH_HASH,
   description: tab.submitLabel,
 }))
 
@@ -176,11 +194,19 @@ export const LEGAL_FOOTER_ITEMS: { id: LegalTabId; label: string }[] = [
   { id: 'lgpd', label: 'LGPD' },
 ]
 
+/** Coluna Navegação do rodapé — destino explícito por item */
+export const FOOTER_SITE_NAVIGATION: SiteLink[] = [
+  APP_ROUTES[0],
+  ...HOME_SECTIONS,
+  CONTACT_PAGE,
+  HOME_RESERVAR_LINK,
+]
+
 /** Colunas de navegação do rodapé */
 export const FOOTER_NAV_GROUPS = {
   site: {
     title: 'Navegação',
-    links: [APP_ROUTES[0], ...HOME_SECTIONS, CONTACT_PAGE, APP_ROUTES[1]],
+    links: FOOTER_SITE_NAVIGATION,
   },
   services: {
     title: 'Serviços',
@@ -201,11 +227,11 @@ export const FOOTER_NAV_GROUPS = {
         description: 'Página de contato',
       },
       {
-        id: 'suporte-recursos',
+        id: 'suporte-ajuda',
         label: 'Central de ajuda',
-        href: '/#recursos',
-        kind: 'hash' as const,
-        description: 'Recursos e dúvidas frequentes',
+        href: '/ajuda',
+        kind: 'route' as const,
+        description: 'FAQ, orientações e dicas',
       },
       {
         id: 'suporte-email',

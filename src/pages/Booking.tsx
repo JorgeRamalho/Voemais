@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import type { FormErrors } from '../types'
 import { SEARCH_TABS, type SearchMode } from '../constants/searchTabs'
@@ -12,6 +12,36 @@ import {
   validateRentSearch,
   validateRestaurantSearch,
 } from '../utils/validation'
+import { FlightPassengersSelect } from '../components/FlightPassengersSelect'
+import { FlightTripDateFields, FlightTripTypeBar } from '../components/FlightTripDateFields'
+import { PlaceSuggestInput } from '../components/PlaceSuggestInput'
+import { usePageTitle } from '../utils/usePageTitle'
+
+type IncomingSearch = {
+  mode?: SearchMode
+  origem?: string
+  destino?: string
+  dataIda?: string
+  dataVolta?: string
+  passageiros?: string
+  classe?: string
+  checkin?: string
+  checkout?: string
+  hospedes?: string
+  retirada?: string
+  devolucao?: string
+  dataRetirada?: string
+  dataDevolucao?: string
+  data?: string
+  pessoas?: string
+  local?: string
+  horario?: string
+}
+
+function readSearchState(state: unknown): IncomingSearch {
+  if (!state || typeof state !== 'object') return {}
+  return state as IncomingSearch
+}
 
 function searchModeFromState(state: unknown): SearchMode | null {
   const mode = (state as { mode?: SearchMode } | null)?.mode
@@ -31,6 +61,8 @@ function resolveSearchMode(state: unknown, search: string): SearchMode {
 
 function Booking() {
   const location = useLocation()
+  const incoming = readSearchState(location.state)
+  usePageTitle('Reservas — Voe Mais')
   const [mode, setMode] = useState<SearchMode>(
     () => resolveSearchMode(location.state, location.search),
   )
@@ -39,31 +71,51 @@ function Booking() {
   const [searchErrors, setSearchErrors] = useState<FormErrors>({})
   const [flights, setFlights] = useState<FlightResult[]>([])
   const [hotels, setHotels] = useState<HotelResult[]>([])
+  const [reservedId, setReservedId] = useState<string | null>(null)
+  const autoSearchDone = useRef(false)
 
   const minDate = todayISO()
 
+  const [flightComVolta, setFlightComVolta] = useState(() => Boolean(incoming.dataVolta?.trim()))
+  const focusVoltaOnShow = useRef(false)
   const [flightSearch, setFlightSearch] = useState({
-    origem: 'GRU', destino: 'JFK', dataIda: '', dataVolta: '', passageiros: '1', classe: 'economica',
+    origem: incoming.origem || 'GRU',
+    destino: incoming.destino || 'JFK',
+    dataIda: incoming.dataIda || '',
+    dataVolta: incoming.dataVolta || '',
+    passageiros: incoming.passageiros || '',
   })
 
   const [hotelSearch, setHotelSearch] = useState({
-    destino: 'Nova York', checkin: '', checkout: '', hospedes: '2',
+    destino: incoming.checkin ? (incoming.destino || '') : (incoming.destino && incoming.mode === 'hotels' ? incoming.destino : 'Nova York'),
+    checkin: incoming.checkin || '',
+    checkout: incoming.checkout || '',
+    hospedes: incoming.hospedes || '2',
   })
 
   const [rentSearch, setRentSearch] = useState({
-    retirada: '', devolucao: '', dataRetirada: '', dataDevolucao: '',
+    retirada: incoming.retirada || '',
+    devolucao: incoming.devolucao || '',
+    dataRetirada: incoming.dataRetirada || '',
+    dataDevolucao: incoming.dataDevolucao || '',
   })
 
   const [tourSearch, setTourSearch] = useState({
-    destino: '', data: '', pessoas: '2',
+    destino: incoming.mode === 'tours' ? (incoming.destino || '') : '',
+    data: incoming.mode === 'tours' ? (incoming.data || '') : '',
+    pessoas: incoming.mode === 'tours' ? (incoming.pessoas || '2') : '2',
   })
 
   const [barSearch, setBarSearch] = useState({
-    local: '', data: '',
+    local: incoming.mode === 'bars' ? (incoming.local || '') : '',
+    data: incoming.mode === 'bars' ? (incoming.data || '') : '',
   })
 
   const [restaurantSearch, setRestaurantSearch] = useState({
-    local: '', data: '', horario: '19:00', pessoas: '2',
+    local: incoming.mode === 'restaurants' ? (incoming.local || '') : '',
+    data: incoming.mode === 'restaurants' ? (incoming.data || '') : '',
+    horario: incoming.horario || '19:00',
+    pessoas: incoming.mode === 'restaurants' ? (incoming.pessoas || '2') : '2',
   })
 
   useEffect(() => {
@@ -83,6 +135,15 @@ function Booking() {
   const handleFlightChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFlightSearch(prev => ({ ...prev, [e.target.name]: e.target.value }))
     if (searchErrors[e.target.name]) setSearchErrors(prev => ({ ...prev, [e.target.name]: '' }))
+  }
+
+  const handleFlightTripTypeChange = (comVolta: boolean) => {
+    if (comVolta && !flightComVolta) focusVoltaOnShow.current = true
+    setFlightComVolta(comVolta)
+    if (!comVolta) {
+      setFlightSearch((prev) => ({ ...prev, dataVolta: '' }))
+      setSearchErrors((prev) => ({ ...prev, dataVolta: '' }))
+    }
   }
 
   const handleHotelChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
@@ -113,7 +174,7 @@ function Booking() {
   const validateSearchForMode = (): FormErrors => {
     switch (mode) {
       case 'flights':
-        return validateFlightSearch(flightSearch)
+        return validateFlightSearch({ ...flightSearch, comVolta: flightComVolta })
       case 'hotels':
         return validateHotelSearch(hotelSearch)
       case 'rent':
@@ -129,12 +190,13 @@ function Booking() {
 
   const handleSearch = async () => {
     const errors = validateSearchForMode()
-    if (Object.keys(errors).length > 0) { setSearchErrors(errors); return }
+    if (Object.keys(errors).length > 0) { setSearchErrors(errors); setShowResults(false); return }
 
+    setReservedId(null)
     setSearching(true)
     try {
       if (mode === 'flights') {
-        setFlights(await bookingService.searchFlights(flightSearch))
+        setFlights(await bookingService.searchFlights({ ...flightSearch, classe: 'economica' }))
       } else if (mode === 'hotels') {
         setHotels(await bookingService.searchHotels(hotelSearch))
       } else {
@@ -145,6 +207,16 @@ function Booking() {
       setSearching(false)
     }
   }
+
+  useEffect(() => {
+    if (autoSearchDone.current || !incoming.mode) return
+    autoSearchDone.current = true
+    queueMicrotask(() => {
+      void handleSearch()
+    })
+    // A busca inicial usa o estado hidratado da navegação da home.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const renderStars = (n: number) => '⭐'.repeat(n)
 
@@ -183,45 +255,59 @@ function Booking() {
       <div className="container">
         <div className="search-box">
           {mode === 'flights' ? (
-            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }} noValidate>
-              <div className="search-box-grid">
-                <div className="form-group">
-                  <label className="form-label" htmlFor="booking-origem">Origem</label>
-                  <input type="text" id="booking-origem" className={`form-input ${searchErrors.origem ? 'error' : ''}`}
-                    name="origem" value={flightSearch.origem} onChange={handleFlightChange} placeholder="Cidade ou aeroporto" />
-                  {searchErrors.origem && <span className="form-error">{searchErrors.origem}</span>}
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="booking-destino">Destino</label>
-                  <input type="text" id="booking-destino" className={`form-input ${searchErrors.destino ? 'error' : ''}`}
-                    name="destino" value={flightSearch.destino} onChange={handleFlightChange} placeholder="Cidade ou aeroporto" />
-                  {searchErrors.destino && <span className="form-error">{searchErrors.destino}</span>}
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="booking-dataIda">Ida</label>
-                  <input type="date" id="booking-dataIda" className={`form-input ${searchErrors.dataIda ? 'error' : ''}`}
-                    name="dataIda" value={flightSearch.dataIda} min={minDate} onChange={handleFlightChange} />
-                  {searchErrors.dataIda && <span className="form-error">{searchErrors.dataIda}</span>}
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="booking-dataVolta">Volta</label>
-                  <input type="date" id="booking-dataVolta" className={`form-input ${searchErrors.dataVolta ? 'error' : ''}`}
-                    name="dataVolta" value={flightSearch.dataVolta} min={flightSearch.dataIda || minDate} onChange={handleFlightChange} />
-                  {searchErrors.dataVolta && <span className="form-error">{searchErrors.dataVolta}</span>}
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="booking-passageiros">Passageiros</label>
-                  <select id="booking-passageiros" className="form-select" name="passageiros" value={flightSearch.passageiros} onChange={handleFlightChange}>
-                    {[1,2,3,4,5,6].map(n => <option key={n} value={n}>{n} {n === 1 ? 'passageiro' : 'passageiros'}</option>)}
-                  </select>
-                </div>
-                <div className="form-group">
-                  <label className="form-label" htmlFor="booking-classe">Classe</label>
-                  <select id="booking-classe" className="form-select" name="classe" value={flightSearch.classe} onChange={handleFlightChange}>
-                    <option value="economica">Econômica</option>
-                    <option value="executiva">Executiva</option>
-                    <option value="primeira">Primeira Classe</option>
-                  </select>
+            <form onSubmit={(e) => { e.preventDefault(); handleSearch() }} noValidate className="flight-search-form">
+              <div className="flight-search-fields">
+                <FlightTripTypeBar
+                  idPrefix="booking"
+                  comVolta={flightComVolta}
+                  onTripTypeChange={handleFlightTripTypeChange}
+                />
+                <div className={`search-box-grid search-box-grid--flights${flightComVolta ? ' has-volta' : ''}`}>
+                  <div className="form-group search-field">
+                    <label className="form-label" htmlFor="booking-origem">Origem</label>
+                    <PlaceSuggestInput
+                      id="booking-origem"
+                      name="origem"
+                      searchScope="global"
+                      value={flightSearch.origem}
+                      onChange={handleFlightChange}
+                      hasError={Boolean(searchErrors.origem)}
+                    />
+                    {searchErrors.origem && <span className="form-error">{searchErrors.origem}</span>}
+                  </div>
+                  <div className="form-group search-field">
+                    <label className="form-label" htmlFor="booking-destino">Destino</label>
+                    <PlaceSuggestInput
+                      id="booking-destino"
+                      name="destino"
+                      searchScope="global"
+                      value={flightSearch.destino}
+                      onChange={handleFlightChange}
+                      hasError={Boolean(searchErrors.destino)}
+                    />
+                    {searchErrors.destino && <span className="form-error">{searchErrors.destino}</span>}
+                  </div>
+                  <FlightTripDateFields
+                    idPrefix="booking"
+                    comVolta={flightComVolta}
+                    focusVoltaOnShowRef={focusVoltaOnShow}
+                    dataIda={flightSearch.dataIda}
+                    dataVolta={flightSearch.dataVolta}
+                    minDate={minDate}
+                    errors={searchErrors}
+                    onChange={handleFlightChange}
+                  />
+                  <div className="form-group search-field">
+                    <label className="form-label" htmlFor="booking-passageiros">Passageiros</label>
+                    <FlightPassengersSelect
+                      id="booking-passageiros"
+                      name="passageiros"
+                      value={flightSearch.passageiros}
+                      onChange={handleFlightChange}
+                      hasError={Boolean(searchErrors.passageiros)}
+                    />
+                    {searchErrors.passageiros && <span className="form-error">{searchErrors.passageiros}</span>}
+                  </div>
                 </div>
               </div>
               <div className="search-box-actions">
@@ -235,8 +321,14 @@ function Booking() {
               <div className="search-box-grid">
                 <div className="form-group">
                   <label className="form-label" htmlFor="booking-hotel-destino">Destino</label>
-                  <input type="text" id="booking-hotel-destino" className={`form-input ${searchErrors.destino ? 'error' : ''}`}
-                    name="destino" value={hotelSearch.destino} onChange={handleHotelChange} placeholder="Cidade ou hotel" />
+                  <PlaceSuggestInput
+                    id="booking-hotel-destino"
+                    name="destino"
+                    value={hotelSearch.destino}
+                    onChange={handleHotelChange}
+                    placeholder="Cidade ou hotel"
+                    hasError={Boolean(searchErrors.destino)}
+                  />
                   {searchErrors.destino && <span className="form-error">{searchErrors.destino}</span>}
                 </div>
                 <div className="form-group">
@@ -303,8 +395,14 @@ function Booking() {
               <div className="search-box-grid">
                 <div className="form-group">
                   <label className="form-label" htmlFor="booking-tour-destino">Destino</label>
-                  <input type="text" id="booking-tour-destino" className={`form-input ${searchErrors.destino ? 'error' : ''}`}
-                    name="destino" value={tourSearch.destino} onChange={handleTourChange} placeholder="Cidade ou região" />
+                  <PlaceSuggestInput
+                    id="booking-tour-destino"
+                    name="destino"
+                    value={tourSearch.destino}
+                    onChange={handleTourChange}
+                    placeholder="Cidade ou região"
+                    hasError={Boolean(searchErrors.destino)}
+                  />
                   {searchErrors.destino && <span className="form-error">{searchErrors.destino}</span>}
                 </div>
                 <div className="form-group">
@@ -388,6 +486,11 @@ function Booking() {
       {showResults && (
         <section className="booking-results">
           <div className="container">
+            {reservedId && (
+              <div className="alert alert-success" role="status">
+                <strong>Reserva pré-confirmada.</strong> Um consultor entra em contato para concluir o pedido {reservedId}.
+              </div>
+            )}
             {mode === 'flights' ? (
               <>
                 <h2>Voos Encontrados <span className="status-badge active">{flights.length}</span></h2>
@@ -415,8 +518,20 @@ function Booking() {
                     </div>
                     <div className="flight-card-price">
                       <div className="price">R$ {f.price.toFixed(2).replace('.', ',')}</div>
-                      <div className="price-note">por pessoa</div>
-                      <button type="button" className="btn btn-accent btn-sm">Reservar</button>
+                      <div className="price-note">
+                        por pessoa
+                        {Number(flightSearch.passageiros) > 1
+                          ? ` · total R$ ${(f.price * Number(flightSearch.passageiros)).toFixed(2).replace('.', ',')}`
+                          : ''}
+                      </div>
+                      <button
+                        type="button"
+                        className="btn btn-accent btn-sm"
+                        disabled={reservedId === f.id}
+                        onClick={() => setReservedId(f.id)}
+                      >
+                        {reservedId === f.id ? 'Reservado' : 'Reservar'}
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -425,6 +540,9 @@ function Booking() {
               <>
                 <h2>Hotéis Encontrados <span className="status-badge active">{hotels.length}</span></h2>
                 <p>{hotelSearch.destino}</p>
+                {hotels.length === 0 && (
+                  <p>Nenhum hotel encontrado para {hotelSearch.destino}. Tente o nome da cidade, como São Paulo, Rio, Miami, Lisboa ou Nova York.</p>
+                )}
                 {hotels.map(h => (
                   <div key={h.id} className="hotel-card">
                     <div className="hotel-card-image" aria-hidden="true">{h.icon}</div>
@@ -438,7 +556,14 @@ function Booking() {
                     <div className="hotel-card-price">
                       <div className="price">R$ {h.pricePerNight.toFixed(2).replace('.', ',')}</div>
                       <div className="price-note">por noite</div>
-                      <button type="button" className="btn btn-primary btn-sm">Reservar</button>
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-sm"
+                        disabled={reservedId === h.id}
+                        onClick={() => setReservedId(h.id)}
+                      >
+                        {reservedId === h.id ? 'Reservado' : 'Reservar'}
+                      </button>
                     </div>
                   </div>
                 ))}
@@ -461,7 +586,7 @@ function Booking() {
           <p style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '550px', margin: '0 auto 2rem' }}>
             Economize até <strong style={{ color: 'var(--color-accent)' }}>40%</strong> reservando voo e hotel juntos.
           </p>
-          <Link to="/cadastro" className="btn btn-accent btn-lg">Ver Pacotes</Link>
+          <Link to="/#planos" className="btn btn-accent btn-lg">Ver Pacotes</Link>
         </div>
       </section>
     </main>

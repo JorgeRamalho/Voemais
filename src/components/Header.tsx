@@ -1,39 +1,51 @@
 import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import Logo from './Logo'
-import { APP_ROUTES, CONTACT_PAGE, HOME_SECTIONS } from '../data/siteMap'
+import FooterSiteLink from './FooterSiteLink'
+import {
+  APP_ROUTES,
+  CONTACT_PAGE,
+  HOME_RESERVAR_LINK,
+  HOME_SECTIONS,
+} from '../data/siteMap'
 
 function Header() {
-  const [menuOpen, setMenuOpen] = useState(false)
   const location = useLocation()
+  const routeKey = `${location.pathname}${location.hash}`
+  const [menuRoute, setMenuRoute] = useState<string | null>(null)
+  const menuOpen = menuRoute === routeKey
+  const closeMenu = () => setMenuRoute(null)
+  const toggleMenu = () => setMenuRoute(menuOpen ? null : routeKey)
 
   const isActive = (path: string) => location.pathname === path
 
   return (
     <header className="header">
-      <div className="header-inner">
+      <div className="header-inner" onClick={(event) => {
+        if ((event.target as HTMLElement).closest('a')) closeMenu()
+      }}>
         <Logo showSlogan={false} size="sm" />
 
         <button type="button" className="menu-toggle"
-          onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Abrir menu"
+          onClick={toggleMenu}
+          aria-expanded={menuOpen}
+          aria-controls="primary-nav"
+          aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
         >
           {menuOpen ? '✕' : '☰'}
         </button>
 
-        <nav className={`header-nav ${menuOpen ? 'open' : ''}`} aria-label="Principal">
-          <Link to={APP_ROUTES[0].href} className={isActive('/') ? 'active' : ''}>
+        <nav id="primary-nav" className={`header-nav ${menuOpen ? 'open' : ''}`} aria-label="Principal">
+          <FooterSiteLink link={APP_ROUTES[0]} className={isActive('/') ? 'active' : ''}>
             <span aria-hidden="true">🏠 </span>
             {APP_ROUTES[0].label}
-          </Link>
-          <Link to={APP_ROUTES[1].href} className={isActive('/reservas') ? 'active' : ''}>
+          </FooterSiteLink>
+          <FooterSiteLink link={HOME_RESERVAR_LINK}>
             <span aria-hidden="true">✈️ </span>
-            {APP_ROUTES[1].label}
-          </Link>
-          {HOME_SECTIONS.slice(0, 2).map((section) => (
-            <Link key={section.id} to={section.href}>
-              {section.label}
-            </Link>
+            {HOME_RESERVAR_LINK.label}
+          </FooterSiteLink>
+          {HOME_SECTIONS.map((section) => (
+            <FooterSiteLink key={section.id} link={section} />
           ))}
           <Link to={CONTACT_PAGE.href} className={isActive('/contato') ? 'active' : ''}>
             {CONTACT_PAGE.label}

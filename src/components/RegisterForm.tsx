@@ -4,6 +4,7 @@ import { openLegalPolicy } from '../lib/openLegalPolicy'
 import type { RegisterData, FormErrors } from '../types'
 import { useAuth } from '../context/useAuth'
 import { planosDisponiveis } from '../data/planos'
+import { isValidCPF } from '../utils/validation'
 
 const estados = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
@@ -76,7 +77,7 @@ function RegisterForm() {
     if (!formData.telefone) newErrors.telefone = 'Telefone é obrigatório'
     else if (formData.telefone.replace(/\D/g, '').length < 10) newErrors.telefone = 'Telefone inválido'
     if (!formData.cpf) newErrors.cpf = 'CPF é obrigatório'
-    else if (formData.cpf.replace(/\D/g, '').length !== 11) newErrors.cpf = 'CPF inválido'
+    else if (!isValidCPF(formData.cpf)) newErrors.cpf = 'CPF inválido'
     if (!formData.dataNascimento) newErrors.dataNascimento = 'Data de nascimento é obrigatória'
     if (!formData.genero) newErrors.genero = 'Selecione uma opção'
     if (!formData.senha) newErrors.senha = 'Senha é obrigatória'
@@ -146,25 +147,13 @@ function RegisterForm() {
   return (
     <form onSubmit={handleSubmit} noValidate>
       {/* Step indicator */}
-      <div className="flex items-center gap-4 mb-6" style={{ justifyContent: 'center' }}>
+      <div className="register-form-steps">
         {[1, 2].map((s) => (
-          <div key={s} className="flex items-center gap-2">
-            <div
-              style={{
-                width: 32, height: 32, borderRadius: '50%',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                fontWeight: 700, fontSize: '0.875rem',
-                background: step >= s ? 'var(--color-secondary)' : 'var(--color-border)',
-                color: step >= s ? 'white' : 'var(--color-text-muted)',
-                transition: 'all 0.3s ease',
-              }}
-            >
+          <div key={s} className="register-form-step">
+            <div className={`register-form-step-dot${step >= s ? ' is-active' : ''}`} aria-hidden="true">
               {s}
             </div>
-            <span style={{
-              fontSize: '0.8rem', fontWeight: 500,
-              color: step >= s ? 'var(--color-text)' : 'var(--color-text-muted)',
-            }}>
+            <span className={`register-form-step-label${step >= s ? ' is-active' : ''}`}>
               {s === 1 ? 'Dados Pessoais' : 'Endereço & Plano'}
             </span>
           </div>

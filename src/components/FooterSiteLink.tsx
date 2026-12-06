@@ -1,21 +1,14 @@
 import { Link, useLocation } from 'react-router-dom'
 import type { SiteLink } from '../data/siteMap'
+import { isOnSiteLinkTarget, scrollForSiteLink, siteLinkTo } from '../utils/siteLinkNavigation'
 
 interface FooterSiteLinkProps {
   link: SiteLink
   className?: string
+  children?: React.ReactNode
 }
 
-function parseHashHref(href: string): { path: string; hash: string } {
-  const hashIndex = href.indexOf('#')
-  if (hashIndex < 0) return { path: href || '/', hash: '' }
-  return {
-    path: href.slice(0, hashIndex) || '/',
-    hash: href.slice(hashIndex),
-  }
-}
-
-function FooterSiteLink({ link, className }: FooterSiteLinkProps) {
+function FooterSiteLink({ link, className, children }: FooterSiteLinkProps) {
   const location = useLocation()
   const cn = className ?? ''
 
@@ -34,35 +27,35 @@ function FooterSiteLink({ link, className }: FooterSiteLinkProps) {
     )
   }
 
-  if (link.kind === 'hash') {
-    const { path, hash } = parseHashHref(link.href)
+  const to = siteLinkTo(link)
+  const isHomeTop =
+    link.kind === 'route' &&
+    link.href === '/' &&
+    !link.hash &&
+    !link.search &&
+    location.pathname === '/'
 
-    const scrollToSection = () => {
-      if (!hash) return
-      const id = hash.replace('#', '')
-      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-      window.history.replaceState(null, '', `${path}${hash}`)
+  const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (isHomeTop) {
+      e.preventDefault()
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      window.history.replaceState(null, '', '/')
+      return
     }
 
-    const onClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-      if (location.pathname === path && hash) {
-        e.preventDefault()
-        scrollToSection()
-      }
+    if (isOnSiteLinkTarget(link, location.pathname, location.search, location.hash)) {
+      e.preventDefault()
+      scrollForSiteLink(link)
+      const path = typeof to === 'string' ? to : to.pathname
+      const search = typeof to === 'string' ? '' : (to.search ?? '')
+      const hash = typeof to === 'string' ? '' : (to.hash ?? '')
+      window.history.replaceState(null, '', `${path}${search}${hash}`)
     }
-
-    return (
-      <Link to={link.href} className={cn} title={link.description} onClick={onClick}>
-        {link.label}
-      </Link>
-    )
   }
 
-  const to = link.search ? `${link.href}?${link.search}` : link.href
-
   return (
-    <Link to={to} state={link.state} className={cn} title={link.description}>
-      {link.label}
+    <Link to={to} state={link.state} className={cn} title={link.description} onClick={onClick}>
+      {children ?? link.label}
     </Link>
   )
 }

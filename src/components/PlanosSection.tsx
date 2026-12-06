@@ -19,9 +19,7 @@ function PlanosSection() {
                 className={`plano-card plano-card--${plano.tier}${featured ? ' plano-card--featured' : ''}`}
               >
                 {featured && <span className="plano-badge">Mais Popular</span>}
-                <span className="plano-emoji" aria-hidden="true">
-                  {plano.emoji}
-                </span>
+                <span className="plano-medal" aria-hidden="true" />
                 <h3>{plano.nome}</h3>
                 <p className="plano-desc">{plano.descricao}</p>
                 <div className="plano-price">

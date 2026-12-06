@@ -1,5 +1,18 @@
 import { test, expect } from '@playwright/test'
 
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => {
+    const boot = 'voemais-test-boot'
+    if (!sessionStorage.getItem(boot)) {
+      localStorage.removeItem('voemais_auth')
+      localStorage.removeItem('voemais_token')
+      sessionStorage.removeItem('voemais_auth')
+      sessionStorage.removeItem('voemais_token')
+      sessionStorage.setItem(boot, '1')
+    }
+  })
+})
+
 test.describe('Home Page', () => {
   test('should load homepage with correct title', async ({ page }) => {
     await page.goto('/')
@@ -23,12 +36,6 @@ test.describe('Home Page', () => {
     await page.goto('/#planos')
     await expect(page.locator('#planos')).toBeVisible()
     await expect(page.getByRole('heading', { name: /Escolha seu Plano/i })).toBeVisible()
-  })
-
-  test('should show contato section on home', async ({ page }) => {
-    await page.goto('/#contato')
-    await expect(page.locator('#contato')).toBeVisible()
-    await expect(page.getByRole('heading', { name: /Fale Conosco/i })).toBeVisible()
   })
 
   test('should load fale conosco page', async ({ page }) => {
@@ -69,7 +76,7 @@ test.describe('Booking', () => {
 
   test('should validate flight search', async ({ page }) => {
     await page.goto('/reservas')
-    await page.getByLabel('Ida').fill('')
+    await page.locator('#booking-dataIda').fill('')
     await page.getByRole('button', { name: /Buscar Voos/i }).click()
     await expect(page.getByText('Data de ida é obrigatória')).toBeVisible()
   })
@@ -86,6 +93,44 @@ test.describe('SEO', () => {
     await page.goto('/')
     const jsonLd = page.locator('script[type="application/ld+json"]')
     await expect(jsonLd).toHaveCount(1)
+  })
+})
+
+test.describe('Correções da auditoria', () => {
+  test('should show a not found page for unknown routes', async ({ page }) => {
+    await page.goto('/pagina-inexistente')
+    await expect(page.getByRole('heading', { name: 'Página não encontrada' })).toBeVisible()
+    await expect(page).toHaveTitle(/Página não encontrada/)
+  })
+
+  test('login and register expose the skip target', async ({ page }) => {
+    await page.goto('/login')
+    await expect(page.locator('#main-content')).toBeVisible()
+    await expect(page).toHaveTitle(/Entrar/)
+    await page.goto('/cadastro')
+    await expect(page.locator('#main-content')).toBeVisible()
+  })
+
+  test('forgot password asks for an email instead of a dead link', async ({ page }) => {
+    await page.goto('/login')
+    await page.getByRole('button', { name: 'Esqueceu a senha?' }).click()
+    await page.getByLabel('E-mail para recuperação').fill('ana@email.com')
+    await page.getByRole('button', { name: 'Enviar instruções' }).click()
+    await expect(page.getByRole('status')).toContainText('ana@email.com')
+  })
+
+  test('home flight search keeps the criteria on reservas', async ({ page }) => {
+    await page.goto('/')
+    const accept = page.getByRole('button', { name: 'Aceitar' })
+    if (await accept.isVisible()) await accept.click()
+    await page.getByLabel('Origem').fill('GRU')
+    await page.getByLabel('Destino').fill('Lisboa')
+    await page.locator('#flight-dataIda').fill('2026-12-20')
+    await page.getByRole('button', { name: 'Buscar Voos' }).click()
+    await expect(page).toHaveURL(/\/reservas/)
+    await expect(page.locator('#booking-destino')).toHaveValue('Lisboa')
+    await expect(page.locator('#booking-dataIda')).toHaveValue('2026-12-20')
+    await expect(page.getByRole('heading', { name: /Voos Encontrados/i })).toBeVisible()
   })
 })
 

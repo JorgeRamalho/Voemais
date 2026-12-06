@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import type { Movimentacao } from '../types'
 import { useAuth } from '../context/useAuth'
 import { getPlanoNome } from '../data/planos'
+import { usePageTitle } from '../utils/usePageTitle'
 
 const mockMovimentacoes: Movimentacao[] = [
   { id: 'MOV-001', data: '15/06/2025', descricao: 'Passagem GRU-JFK', tipo: 'debito', valor: 2450.00, status: 'Confirmado' },
@@ -14,6 +15,7 @@ const mockMovimentacoes: Movimentacao[] = [
 function Dashboard() {
   const { user, logout } = useAuth()
   const navigate = useNavigate()
+  usePageTitle('Painel — Voe Mais')
 
   if (!user) return null
 
@@ -23,7 +25,7 @@ function Dashboard() {
   }
 
   return (
-    <main className="main-content">
+    <main className="main-content" id="main-content">
       <div className="container">
         <div className="dashboard">
           {/* Header */}
@@ -44,7 +46,7 @@ function Dashboard() {
 
           {/* Profile Card */}
           <div className="dashboard-grid">
-            <div className="dashboard-card" style={{ gridColumn: 'span 2' }}>
+            <div className="dashboard-card dashboard-card--wide">
               <div className="flex items-center gap-4">
                 <div style={{
                   width: 64, height: 64, borderRadius: '50%',
@@ -77,7 +79,7 @@ function Dashboard() {
           </div>
 
           {/* Details Grid */}
-          <div className="dashboard-grid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+          <div className="dashboard-grid dashboard-grid--split">
             <div className="dashboard-card">
               <div className="dashboard-card-header">
                 <h3>👤 Dados Pessoais</h3>
@@ -157,7 +159,9 @@ function Dashboard() {
                         </span>
                       </td>
                       <td style={{ fontWeight: 600, color: mov.tipo === 'credito' ? 'var(--color-success)' : 'var(--color-error)' }}>
-                        {mov.tipo === 'credito' ? '+ ' : '- '}R$ {mov.valor.toFixed(2).replace('.', ',')}
+                        {mov.descricao.toLowerCase().includes('milha')
+                          ? `${mov.tipo === 'credito' ? '+ ' : '- '}${mov.valor.toLocaleString('pt-BR')} milhas`
+                          : `${mov.tipo === 'credito' ? '+ ' : '- '}R$ ${mov.valor.toFixed(2).replace('.', ',')}`}
                       </td>
                       <td>
                         <span className={`status-badge ${mov.status === 'Confirmado' ? 'active' : 'pending'}`}>

@@ -11,10 +11,33 @@ export default defineConfig({
     baseURL: 'http://localhost:5173',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
+    reducedMotion: 'reduce',
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'mobile', use: { ...devices['iPhone 13'] } },
+    {
+      name: 'chromium',
+      testIgnore: /external-travel-sites\.spec\.ts/,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    {
+      name: 'mobile',
+      testIgnore: /external-travel-sites\.spec\.ts/,
+      use: {
+        ...devices['iPhone 13'],
+        defaultBrowserType: 'chromium',
+      },
+    },
+    {
+      name: 'external',
+      testMatch: /external-travel-sites\.spec\.ts/,
+      timeout: 120_000,
+      use: {
+        ...devices['Desktop Chrome'],
+        locale: 'pt-BR',
+        timezoneId: 'America/Sao_Paulo',
+        baseURL: undefined,
+      },
+    },
   ],
   webServer: {
     command: 'npm run dev',

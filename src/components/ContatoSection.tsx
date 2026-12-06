@@ -4,16 +4,7 @@ import { bookingService } from '../services/booking.service'
 import { CONTACT_INFO } from '../data/siteMap'
 import { isValidEmail } from '../utils/validation'
 
-interface ContatoSectionProps {
-  /** `home` = bloco na landing; `page` = rota /contato */
-  variant?: 'home' | 'page'
-}
-
-function ContatoSection({ variant = 'home' }: ContatoSectionProps) {
-  const isPage = variant === 'page'
-  const fieldPrefix = isPage ? 'contato-page' : 'contato'
-  const Heading = isPage ? 'h1' : 'h2'
-
+function ContatoSection() {
   const [form, setForm] = useState({ nome: '', email: '', mensagem: '' })
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -32,7 +23,10 @@ function ContatoSection({ variant = 'home' }: ContatoSectionProps) {
     if (!form.email.trim()) newErrors.email = 'E-mail é obrigatório'
     else if (!isValidEmail(form.email)) newErrors.email = 'E-mail inválido'
     if (!form.mensagem.trim()) newErrors.mensagem = 'Mensagem é obrigatória'
-    if (Object.keys(newErrors).length > 0) { setErrors(newErrors); return }
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors)
+      return
+    }
 
     setLoading(true)
     try {
@@ -48,31 +42,23 @@ function ContatoSection({ variant = 'home' }: ContatoSectionProps) {
 
   return (
     <section
-      className={`contato-section${isPage ? ' contato-section--page' : ''}`}
-      id={isPage ? undefined : 'contato'}
+      className="contato-section contato-section--page"
       aria-labelledby="contato-heading"
     >
       <div className="container">
-        {isPage ? (
-          <nav className="contato-breadcrumb" aria-label="Navegação">
-            <Link to="/">Início</Link>
-            <span aria-hidden="true">/</span>
-            <span>Fale Conosco</span>
-          </nav>
-        ) : null}
+        <nav className="contato-breadcrumb" aria-label="Navegação">
+          <Link to="/">Início</Link>
+          <span aria-hidden="true">/</span>
+          <span>Fale Conosco</span>
+        </nav>
 
         <div className="contato-inner">
           <div className="contato-info">
-            <span className="section-emoji" aria-hidden="true">📬</span>
-            <Heading id="contato-heading">Fale Conosco</Heading>
+            <span className="section-emoji" aria-hidden="true">
+              📬
+            </span>
+            <h1 id="contato-heading">Fale Conosco</h1>
             <p>Estamos prontos para ajudar você em cada etapa da sua jornada.</p>
-            {!isPage ? (
-              <p className="contato-page-cta">
-                <Link to="/contato" className="btn btn-primary">
-                  Abrir página Fale Conosco
-                </Link>
-              </p>
-            ) : null}
             <ul className="contato-details">
               <li>
                 <strong>E-mail:</strong>{' '}
@@ -87,6 +73,11 @@ function ContatoSection({ variant = 'home' }: ContatoSectionProps) {
               </li>
             </ul>
             <p className="contato-support-note">{CONTACT_INFO.supportNote}</p>
+            <p className="contato-page-cta">
+              <Link to="/ajuda" className="btn btn-outline">
+                Ver Central de Ajuda (FAQ)
+              </Link>
+            </p>
           </div>
           <div className="contato-form-wrapper">
             {sent ? (
@@ -96,31 +87,46 @@ function ContatoSection({ variant = 'home' }: ContatoSectionProps) {
             ) : (
               <form onSubmit={handleSubmit} noValidate>
                 <div className="form-group">
-                  <label className="form-label" htmlFor={`${fieldPrefix}-nome`}>Nome *</label>
+                  <label className="form-label" htmlFor="contato-page-nome">
+                    Nome *
+                  </label>
                   <input
-                    type="text" id={`${fieldPrefix}-nome`} name="nome"
+                    type="text"
+                    id="contato-page-nome"
+                    name="nome"
                     className={`form-input ${errors.nome ? 'error' : ''}`}
-                    value={form.nome} onChange={handleChange}
+                    value={form.nome}
+                    onChange={handleChange}
                     placeholder="Seu nome"
                   />
                   {errors.nome && <span className="form-error">{errors.nome}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label" htmlFor={`${fieldPrefix}-email`}>E-mail *</label>
+                  <label className="form-label" htmlFor="contato-page-email">
+                    E-mail *
+                  </label>
                   <input
-                    type="email" id={`${fieldPrefix}-email`} name="email"
+                    type="email"
+                    id="contato-page-email"
+                    name="email"
                     className={`form-input ${errors.email ? 'error' : ''}`}
-                    value={form.email} onChange={handleChange}
+                    value={form.email}
+                    onChange={handleChange}
                     placeholder="seu@email.com"
                   />
                   {errors.email && <span className="form-error">{errors.email}</span>}
                 </div>
                 <div className="form-group">
-                  <label className="form-label" htmlFor={`${fieldPrefix}-mensagem`}>Mensagem *</label>
+                  <label className="form-label" htmlFor="contato-page-mensagem">
+                    Mensagem *
+                  </label>
                   <textarea
-                    id={`${fieldPrefix}-mensagem`} name="mensagem" rows={4}
+                    id="contato-page-mensagem"
+                    name="mensagem"
+                    rows={4}
                     className={`form-input ${errors.mensagem ? 'error' : ''}`}
-                    value={form.mensagem} onChange={handleChange}
+                    value={form.mensagem}
+                    onChange={handleChange}
                     placeholder="Como podemos ajudar?"
                   />
                   {errors.mensagem && <span className="form-error">{errors.mensagem}</span>}

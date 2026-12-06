@@ -3,16 +3,23 @@ import { Link } from 'react-router-dom'
 interface LogoProps {
   showSlogan?: boolean
   size?: 'sm' | 'md' | 'lg'
+  /** Fundos escuros (header / footer): texto claro e “Mais” em destaque */
+  onDark?: boolean
 }
 
-function Logo({ showSlogan = true, size = 'md' }: LogoProps) {
+function Logo({ showSlogan = true, size = 'md', onDark = false }: LogoProps) {
   const iconSize = size === 'sm' ? 32 : size === 'lg' ? 56 : 44
   const titleSize = size === 'sm' ? '1.2rem' : size === 'lg' ? '2rem' : '1.5rem'
   const gradId = `logoSky-${size}`
   const goldId = `logoGold-${size}`
 
   return (
-    <Link to="/" className="logo" style={{ textDecoration: 'none' }} title="Voe Mais — Início">
+    <Link
+      to="/"
+      className={`logo${onDark ? ' logo--on-dark' : ''}`}
+      style={{ textDecoration: 'none' }}
+      title="Voe Mais — Início"
+    >
       <svg
         className="logo-icon"
         width={iconSize}

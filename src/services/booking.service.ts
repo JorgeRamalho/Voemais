@@ -1,3 +1,5 @@
+import { resolveAirportCode } from '../data/places'
+
 export interface FlightResult {
   id: string
   airline: string
@@ -28,7 +30,7 @@ export interface FlightSearchParams {
   dataIda: string
   dataVolta?: string
   passageiros: string
-  classe: string
+  classe?: string
 }
 
 export interface HotelSearchParams {
@@ -59,22 +61,31 @@ function delay(ms: number) {
   return new Promise((r) => setTimeout(r, ms))
 }
 
+function fold(value: string): string {
+  return value.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim()
+}
+
+function airportCode(value: string, fallback: string): string {
+  return resolveAirportCode(value, fallback)
+}
+
 export const bookingService = {
   async searchFlights(params: FlightSearchParams): Promise<FlightResult[]> {
     await delay(900)
-    const origin = params.origem.toUpperCase().slice(0, 3)
+    const origin = airportCode(params.origem, '')
+    const destination = airportCode(params.destino, '')
     return mockFlights.map((f) => ({
       ...f,
       departure: origin || f.departure,
-      price: Math.round(f.price * (Number(params.passageiros) || 1)),
+      arrival: destination || f.arrival,
     }))
   },
 
   async searchHotels(params: HotelSearchParams): Promise<HotelResult[]> {
     await delay(900)
-    return mockHotels.filter((h) =>
-      !params.destino || h.location.toLowerCase().includes(params.destino.toLowerCase()),
-    )
+    const query = fold(params.destino)
+    if (!query) return mockHotels
+    return mockHotels.filter((h) => fold(h.location).includes(query) || fold(h.name).includes(query))
   },
 
   async submitContact(data: { nome: string; email: string; mensagem: string }): Promise<void> {

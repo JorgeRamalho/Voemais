@@ -52,7 +52,7 @@ function Footer() {
 
         <div className="footer-grid">
           <div className="footer-brand">
-            <Logo showSlogan={false} size="sm" />
+            <Logo showSlogan={false} size="sm" onDark />
             <p>
               {SITE_BRAND.description}{' '}
               <FooterSiteLink

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import type { LoginData, FormErrors } from '../types'
 import { useAuth } from '../context/useAuth'
+import { isValidEmail } from '../utils/validation'
 
 function LoginForm() {
   const navigate = useNavigate()
@@ -15,6 +16,10 @@ function LoginForm() {
   })
   const [errors, setErrors] = useState<FormErrors>({})
   const [loading, setLoading] = useState(false)
+  const [showRecover, setShowRecover] = useState(false)
+  const [recoverEmail, setRecoverEmail] = useState('')
+  const [recoverMsg, setRecoverMsg] = useState('')
+  const [recoverError, setRecoverError] = useState('')
 
   const validate = (): boolean => {
     const newErrors: FormErrors = {}
@@ -44,6 +49,17 @@ function LoginForm() {
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: '' }))
     }
+  }
+
+  const handleRecover = () => {
+    const email = recoverEmail.trim()
+    if (!isValidEmail(email)) {
+      setRecoverError('Informe um e-mail válido')
+      setRecoverMsg('')
+      return
+    }
+    setRecoverError('')
+    setRecoverMsg(`Se ${email} estiver cadastrado, enviaremos as instruções de redefinição.`)
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -102,10 +118,45 @@ function LoginForm() {
           />
           Lembrar-me
         </label>
-        <a href="#recuperar" className="text-sm" style={{ color: 'var(--color-secondary)', fontWeight: 600 }}>
+        <button
+          type="button"
+          className="link-button"
+          aria-expanded={showRecover}
+          aria-controls="recover-panel"
+          onClick={() => {
+            setShowRecover((open) => !open)
+            setRecoverMsg('')
+            setRecoverError('')
+            setRecoverEmail((current) => current || formData.email)
+          }}
+        >
           Esqueceu a senha?
-        </a>
+        </button>
       </div>
+
+      {showRecover && (
+        <div className="recover-box" id="recover-panel">
+          <label className="form-label" htmlFor="recover-email">E-mail para recuperação</label>
+          <div className="form-group">
+            <input
+              type="email"
+              id="recover-email"
+              className={`form-input ${recoverError ? 'error' : ''}`}
+              placeholder="seu@email.com"
+              value={recoverEmail}
+              onChange={(e) => {
+                setRecoverEmail(e.target.value)
+                if (recoverError) setRecoverError('')
+              }}
+            />
+            {recoverError && <span className="form-error" role="alert">{recoverError}</span>}
+          </div>
+          <button type="button" className="btn btn-secondary btn-sm" onClick={handleRecover}>
+            Enviar instruções
+          </button>
+          {recoverMsg && <p role="status" style={{ margin: '0.75rem 0 0' }}>{recoverMsg}</p>}
+        </div>
+      )}
 
       <button
         type="submit"
