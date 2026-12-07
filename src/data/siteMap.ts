@@ -15,13 +15,17 @@ export interface SiteLink {
   search?: string
   /** Âncora na página — ex.: `#busca` */
   hash?: string
-  /** Estado do React Router (ex.: aba de reserva) */
-  state?: { mode?: SearchMode }
+  /** Estado do React Router (ex.: aba de reserva, pré-preenchimento) */
+  state?: { mode?: SearchMode; destino?: string; origem?: string }
 }
 
 /** Âncora do formulário de busca na Home */
 export const HOME_SEARCH_ID = 'busca'
 export const HOME_SEARCH_HASH = `#${HOME_SEARCH_ID}`
+
+/** Rota e âncora do cadastro completo — todo acesso a /cadastro deve rolar até aqui */
+export const CADASTRO_ROUTE = '/cadastro'
+export const CADASTRO_FORM_START_ID = 'cadastro-form-inicio'
 
 export const SITE_BRAND = {
   name: 'Voe Mais',
@@ -109,27 +113,17 @@ export const APP_ROUTES: SiteLink[] = [
     kind: 'route',
     description: 'FAQ, orientações e dicas',
   },
+  {
+    id: 'sobre',
+    label: 'Quem Somos',
+    href: '/sobre',
+    kind: 'route',
+    description: 'Nossa missão e por que reservar com a Voe Mais',
+  },
 ]
 
 /** Seções da Home — rota `/` + âncora para scroll preciso */
-export const HOME_SECTIONS: SiteLink[] = [
-  {
-    id: 'recursos',
-    label: 'Recursos',
-    href: '/',
-    kind: 'route',
-    hash: '#recursos',
-    description: 'Funcionalidades do portal',
-  },
-  {
-    id: 'planos',
-    label: 'Planos',
-    href: '/',
-    kind: 'route',
-    hash: '#planos',
-    description: 'Compare Bronze, Prata e Ouro',
-  },
-]
+export const HOME_SECTIONS: SiteLink[] = []
 
 /** Busca na Home (caixa de reservas) */
 export const HOME_RESERVAR_LINK: SiteLink = {
@@ -143,6 +137,9 @@ export const HOME_RESERVAR_LINK: SiteLink = {
 
 /** Página dedicada Fale Conosco */
 export const CONTACT_PAGE: SiteLink = APP_ROUTES[5]
+
+/** Institucional — Quem Somos / Por que reservar */
+export const ABOUT_PAGE: SiteLink = APP_ROUTES[7]
 
 /** Barra superior do rodapé — cada item com destino funcional */
 export const FOOTER_CONTACT_ITEMS: SiteLink[] = [
@@ -177,6 +174,21 @@ export const FOOTER_BRAND_LINKS: SiteLink[] = [
 ]
 
 /** Serviços — cada link leva à busca na Home na aba correta */
+/** Produtos principais no header (padrão portal de viagens) */
+export const HEADER_PRODUCT_LINKS: SiteLink[] = SEARCH_TABS.filter((tab) =>
+  (
+    ['flights', 'hotels', 'rent', 'tours', 'bars', 'restaurants'] as SearchMode[]
+  ).includes(tab.id),
+).map((tab) => ({
+  id: `header-${tab.id}`,
+  label: tab.label,
+  href: '/',
+  kind: 'route' as const,
+  search: `tipo=${tab.id}`,
+  hash: HOME_SEARCH_HASH,
+  description: tab.submitLabel,
+}))
+
 export const SERVICE_LINKS: SiteLink[] = SEARCH_TABS.map((tab) => ({
   id: `service-${tab.id}`,
   label: tab.label,
@@ -198,6 +210,7 @@ export const LEGAL_FOOTER_ITEMS: { id: LegalTabId; label: string }[] = [
 export const FOOTER_SITE_NAVIGATION: SiteLink[] = [
   APP_ROUTES[0],
   ...HOME_SECTIONS,
+  ABOUT_PAGE,
   CONTACT_PAGE,
   HOME_RESERVAR_LINK,
 ]

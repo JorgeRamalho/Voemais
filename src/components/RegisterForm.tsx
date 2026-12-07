@@ -5,6 +5,7 @@ import type { RegisterData, FormErrors } from '../types'
 import { useAuth } from '../context/useAuth'
 import { planosDisponiveis } from '../data/planos'
 import { isValidCPF } from '../utils/validation'
+import AuthGoogleSection from './AuthGoogleSection'
 
 const estados = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
@@ -146,6 +147,18 @@ function RegisterForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      {step === 1 && (
+        <>
+          <AuthGoogleSection
+            intent="signup"
+            onError={(message) => setErrors({ form: message })}
+          />
+          {errors.form && (
+            <span className="form-error auth-form-banner" role="alert">{errors.form}</span>
+          )}
+        </>
+      )}
+
       {/* Step indicator */}
       <div className="register-form-steps">
         {[1, 2].map((s) => (

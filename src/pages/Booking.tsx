@@ -15,6 +15,7 @@ import {
 import { FlightPassengersSelect } from '../components/FlightPassengersSelect'
 import { FlightTripDateFields, FlightTripTypeBar } from '../components/FlightTripDateFields'
 import { PlaceSuggestInput } from '../components/PlaceSuggestInput'
+import { FlightRouteFields } from '../components/FlightRouteFields'
 import { usePageTitle } from '../utils/usePageTitle'
 
 type IncomingSearch = {
@@ -137,6 +138,11 @@ function Booking() {
     if (searchErrors[e.target.name]) setSearchErrors(prev => ({ ...prev, [e.target.name]: '' }))
   }
 
+  const handleFlightRouteSwap = () => {
+    setFlightSearch((prev) => ({ ...prev, origem: prev.destino, destino: prev.origem }))
+    setSearchErrors((prev) => ({ ...prev, origem: '', destino: '' }))
+  }
+
   const handleFlightTripTypeChange = (comVolta: boolean) => {
     if (comVolta && !flightComVolta) focusVoltaOnShow.current = true
     setFlightComVolta(comVolta)
@@ -256,62 +262,44 @@ function Booking() {
         <div className="search-box">
           {mode === 'flights' ? (
             <form onSubmit={(e) => { e.preventDefault(); handleSearch() }} noValidate className="flight-search-form">
-              <div className="flight-search-fields">
+              <div className={`search-box-grid search-box-grid--flights${flightComVolta ? ' has-volta' : ''}`}>
+                <FlightRouteFields
+                  idPrefix="booking"
+                  origem={flightSearch.origem}
+                  destino={flightSearch.destino}
+                  errors={searchErrors}
+                  onChange={handleFlightChange}
+                  onSwap={handleFlightRouteSwap}
+                />
+                <FlightTripDateFields
+                  idPrefix="booking"
+                  comVolta={flightComVolta}
+                  focusVoltaOnShowRef={focusVoltaOnShow}
+                  dataIda={flightSearch.dataIda}
+                  dataVolta={flightSearch.dataVolta}
+                  minDate={minDate}
+                  errors={searchErrors}
+                  onChange={handleFlightChange}
+                />
+                <div className="form-group search-field">
+                  <label className="form-label" htmlFor="booking-passageiros">Passageiros</label>
+                  <FlightPassengersSelect
+                    id="booking-passageiros"
+                    name="passageiros"
+                    value={flightSearch.passageiros}
+                    onChange={handleFlightChange}
+                    hasError={Boolean(searchErrors.passageiros)}
+                  />
+                  {searchErrors.passageiros && <span className="form-error">{searchErrors.passageiros}</span>}
+                </div>
+              </div>
+              <div className="flight-search-footer">
                 <FlightTripTypeBar
                   idPrefix="booking"
                   comVolta={flightComVolta}
                   onTripTypeChange={handleFlightTripTypeChange}
                 />
-                <div className={`search-box-grid search-box-grid--flights${flightComVolta ? ' has-volta' : ''}`}>
-                  <div className="form-group search-field">
-                    <label className="form-label" htmlFor="booking-origem">Origem</label>
-                    <PlaceSuggestInput
-                      id="booking-origem"
-                      name="origem"
-                      searchScope="global"
-                      value={flightSearch.origem}
-                      onChange={handleFlightChange}
-                      hasError={Boolean(searchErrors.origem)}
-                    />
-                    {searchErrors.origem && <span className="form-error">{searchErrors.origem}</span>}
-                  </div>
-                  <div className="form-group search-field">
-                    <label className="form-label" htmlFor="booking-destino">Destino</label>
-                    <PlaceSuggestInput
-                      id="booking-destino"
-                      name="destino"
-                      searchScope="global"
-                      value={flightSearch.destino}
-                      onChange={handleFlightChange}
-                      hasError={Boolean(searchErrors.destino)}
-                    />
-                    {searchErrors.destino && <span className="form-error">{searchErrors.destino}</span>}
-                  </div>
-                  <FlightTripDateFields
-                    idPrefix="booking"
-                    comVolta={flightComVolta}
-                    focusVoltaOnShowRef={focusVoltaOnShow}
-                    dataIda={flightSearch.dataIda}
-                    dataVolta={flightSearch.dataVolta}
-                    minDate={minDate}
-                    errors={searchErrors}
-                    onChange={handleFlightChange}
-                  />
-                  <div className="form-group search-field">
-                    <label className="form-label" htmlFor="booking-passageiros">Passageiros</label>
-                    <FlightPassengersSelect
-                      id="booking-passageiros"
-                      name="passageiros"
-                      value={flightSearch.passageiros}
-                      onChange={handleFlightChange}
-                      hasError={Boolean(searchErrors.passageiros)}
-                    />
-                    {searchErrors.passageiros && <span className="form-error">{searchErrors.passageiros}</span>}
-                  </div>
-                </div>
-              </div>
-              <div className="search-box-actions">
-                <button type="submit" className="btn btn-primary" disabled={searching}>
+                <button type="submit" className="btn btn-primary flight-search-submit" disabled={searching}>
                   {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : 'Buscar Voos'}
                 </button>
               </div>

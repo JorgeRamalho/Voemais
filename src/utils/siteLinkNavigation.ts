@@ -1,5 +1,5 @@
 import type { To } from 'react-router-dom'
-import { HOME_SEARCH_ID, type SiteLink } from '../data/siteMap'
+import { CADASTRO_ROUTE, HOME_SEARCH_ID, type SiteLink } from '../data/siteMap'
 import { scrollToElementId } from './scrollToSection'
 import { scrollToHomeSearch } from './scrollToHomeSearch'
 
@@ -23,6 +23,11 @@ export function siteLinkTo(link: SiteLink): To {
 }
 
 export function scrollForSiteLink(link: SiteLink): void {
+  if (link.kind === 'route' && link.href === CADASTRO_ROUTE && !link.hash) {
+    window.scrollTo({ top: 0, left: 0, behavior: 'smooth' })
+    return
+  }
+
   if (link.hash) {
     const id = link.hash.replace(/^#/, '')
     if (id === HOME_SEARCH_ID) scrollToHomeSearch('smooth')

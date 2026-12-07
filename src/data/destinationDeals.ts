@@ -1,0 +1,430 @@
+import type { SearchMode } from '../constants/searchTabs'
+
+const img = (name: string) => `/images/deals/${name}`
+
+export interface DestinationSpotlight {
+  id: string
+  city: string
+  region: string
+  image: string
+  imageAlt: string
+  rating: number
+  reviewCount: number
+  highlight: string
+  facts: { label: string; text: string }[]
+  priceFrom: number
+  priceWas?: number
+  promo?: string
+  searchDestino: string
+}
+
+export interface DestinationOffer {
+  id: string
+  image: string
+  imageAlt: string
+  category: string
+  categoryBadge: string
+  title: string
+  detail: string
+  price: number
+  priceWas?: number
+  promo?: string
+  searchMode: SearchMode
+  searchDestino: string
+  ctaLabel: string
+}
+
+export interface DestinationDealsRow {
+  id: string
+  title: string
+  subtitle: string
+  offers: DestinationOffer[]
+}
+
+/** Destinos editoriais com dicas, referências e faixa de preço para voos. */
+export const DESTINATION_SPOTLIGHTS: DestinationSpotlight[] = [
+  {
+    id: 'rio-spot',
+    city: 'Rio de Janeiro',
+    region: 'Rio de Janeiro · Brasil',
+    image: img('rio-spotlight.jpg'),
+    imageAlt: 'Praia de Copacabana e Pão de Açúcar ao entardecer no Rio de Janeiro',
+    rating: 4.8,
+    reviewCount: 12400,
+    highlight: 'Cidade-maravilha entre mar, montanha e samba — ideal para feriados prolongados.',
+    facts: [
+      { label: 'Melhor época', text: 'Abril a outubro (menos chuva nas praias do litoral).' },
+      { label: 'Não perca', text: 'Cristo Redentor, Pão de Açúcar e feira de São Cristóvão aos fins de semana.' },
+      { label: 'Dica Voe Mais', text: 'Combine voo cedo com hotel em Copacabana ou Ipanema para pegar o pôr do sol na orla.' },
+    ],
+    priceFrom: 344,
+    priceWas: 489,
+    promo: 'Até 30% off',
+    searchDestino: 'Rio de Janeiro',
+  },
+  {
+    id: 'salvador-spot',
+    city: 'Salvador',
+    region: 'Bahia · Brasil',
+    image: img('salvador-spotlight.jpg'),
+    imageAlt: 'Pelourinho colorido e igrejas históricas em Salvador',
+    rating: 4.7,
+    reviewCount: 6800,
+    highlight: 'História, axé e culinária baiana à beira do Atlântico.',
+    facts: [
+      { label: 'Melhor época', text: 'Setembro a março — mar calmo na orla e festas de verão.' },
+      { label: 'Referência', text: 'Centro Histórico (Pelourinho), patrimônio UNESCO.' },
+      { label: 'Dica', text: 'Reserve acarajé no Rio Vermelho ao entardecer; leve protetor e chapéu.' },
+    ],
+    priceFrom: 379,
+    promo: 'Alta temporada',
+    searchDestino: 'Salvador',
+  },
+  {
+    id: 'maceio-spot',
+    city: 'Maceió',
+    region: 'Alagoas · Brasil',
+    image: img('maceio-spotlight.jpg'),
+    imageAlt: 'Piscinas naturais e águas turquesa em Maceió',
+    rating: 4.9,
+    reviewCount: 5100,
+    highlight: 'Águas cristalinas e piscinas naturais a poucos minutos da capital.',
+    facts: [
+      { label: 'Melhor época', text: 'Maio a setembro — sol forte e mar ideal para passeios de jangada.' },
+      { label: 'Não perca', text: 'Praia do Francês, Maragogi (bate-volta) e cuscuz com tapioca no café.' },
+      { label: 'Promoção', text: 'Pacotes voo + hotel com café da manhã em hotéis na Pajuçara.' },
+    ],
+    priceFrom: 412,
+    priceWas: 520,
+    promo: 'Verão nordeste',
+    searchDestino: 'Maceió',
+  },
+  {
+    id: 'gramado-spot',
+    city: 'Gramado',
+    region: 'Serra Gaúcha · Brasil',
+    image: img('gramado-spotlight.jpg'),
+    imageAlt: 'Cachoeira do Caracol e mata atlântica na serra gaúcha, perto de Gramado',
+    rating: 4.8,
+    reviewCount: 9200,
+    highlight: 'Clima de montanha, gastronomia e Natal Luz no segundo semestre.',
+    facts: [
+      { label: 'Melhor época', text: 'Junho (festas), outubro–dezembro (flores e Natal) ou julho (férias).' },
+      { label: 'Dica', text: 'Leve casaco — noites frias mesmo no verão da serra.' },
+      { label: 'Combo', text: 'Inclua Canela e o Parque Caracol no mesmo roteiro.' },
+    ],
+    priceFrom: 319,
+    searchDestino: 'Gramado',
+  },
+  {
+    id: 'lisboa-spot',
+    city: 'Lisboa',
+    region: 'Portugal · Europa',
+    image: img('lisboa-spotlight.jpg'),
+    imageAlt: 'Elétricos amarelos nas ruas de Lisboa com vista para o Tejo',
+    rating: 4.8,
+    reviewCount: 18700,
+    highlight: 'Capital atlântica com miradouros, pastéis de nata e bairros para explorar a pé.',
+    facts: [
+      { label: 'Melhor época', text: 'Março a junho e setembro — clima ameno e menos filas.' },
+      { label: 'Referência', text: 'Alfama, Belém e viagem de um dia a Sintra.' },
+      { label: 'Dica Voe Mais', text: 'Cartão Viva Viagem no metrô; reserve entrada em Jerónimos com antecedência.' },
+    ],
+    priceFrom: 3290,
+    priceWas: 3890,
+    promo: 'Europa em promo',
+    searchDestino: 'Lisboa',
+  },
+  {
+    id: 'miami-spot',
+    city: 'Miami',
+    region: 'Flórida · EUA',
+    image: img('miami-spotlight.jpg'),
+    imageAlt: 'Fachada Art Déco do Lincoln Theatre em Miami Beach',
+    rating: 4.6,
+    reviewCount: 14300,
+    highlight: 'Praias urbanas, compras e cruzeiros — porta de entrada para a Flórida.',
+    facts: [
+      { label: 'Melhor época', text: 'Dezembro a abril (menos umidade e calor extremo).' },
+      { label: 'Não perca', text: 'South Beach, Little Havana e outlet Sawgrass (bate-volta).' },
+      { label: 'Documentação', text: 'Confira visto ou ESTA com antecedência para voos internacionais.' },
+    ],
+    priceFrom: 1849,
+    promo: 'Internacional',
+    searchDestino: 'Miami',
+  },
+]
+
+export const DESTINATION_DEAL_ROWS: DestinationDealsRow[] = [
+  {
+    id: 'hotels',
+    title: 'Hospedagens para aproveitar',
+    subtitle: 'Hotéis selecionados com café da manhã, piscina ou vista — valores por diária para 2 pessoas.',
+    offers: [
+      {
+        id: 'h-rio-prime',
+        image: img('h-rio-prime.jpg'),
+        imageAlt: 'Área de piscina em resort à beira-mar no Brasil',
+        category: 'Hospedagens',
+        categoryBadge: '4 estrelas',
+        title: 'Atlântico Prime Hotel',
+        detail: '1 noite, 2 pessoas · Copacabana · Wi‑Fi e café inclusos',
+        price: 188,
+        priceWas: 245,
+        promo: '-23%',
+        searchMode: 'hotels',
+        searchDestino: 'Rio de Janeiro',
+        ctaLabel: 'Ver hotel',
+      },
+      {
+        id: 'h-rio-barra',
+        image: img('h-rio-barra.jpg'),
+        imageAlt: 'Orla e praia na Barra da Tijuca, Rio de Janeiro',
+        category: 'Hospedagens',
+        categoryBadge: 'Frente mar',
+        title: 'Barra Wellness & Spa',
+        detail: '1 noite, 2 pessoas · Barra da Tijuca · Spa e estacionamento',
+        price: 241,
+        priceWas: 310,
+        searchMode: 'hotels',
+        searchDestino: 'Rio de Janeiro',
+        ctaLabel: 'Ver hotel',
+      },
+      {
+        id: 'h-recife',
+        image: img('h-recife.jpg'),
+        imageAlt: 'Avenida e orla de Boa Viagem em Recife',
+        category: 'Hospedagens',
+        categoryBadge: 'Boa Viagem',
+        title: 'Porto Atlântico Recife',
+        detail: '1 noite, 2 pessoas · Orla de Boa Viagem',
+        price: 209,
+        searchMode: 'hotels',
+        searchDestino: 'Recife',
+        ctaLabel: 'Ver hotel',
+      },
+      {
+        id: 'h-maceio',
+        image: img('h-maceio.jpg'),
+        imageAlt: 'Praia e mar turquesa em Maceió, Alagoas',
+        category: 'Hospedagens',
+        categoryBadge: 'Resort',
+        title: 'Jatiúca Praia Resort',
+        detail: '1 noite, 2 pessoas · Pajuçara · Café da manhã',
+        price: 298,
+        priceWas: 365,
+        promo: 'Oferta',
+        searchMode: 'hotels',
+        searchDestino: 'Maceió',
+        ctaLabel: 'Ver hotel',
+      },
+      {
+        id: 'h-natal',
+        image: img('h-natal.jpg'),
+        imageAlt: 'Hotel com dunas e mar próximo a Natal',
+        category: 'Hospedagens',
+        categoryBadge: 'Ponta Negra',
+        title: 'Dunas Ponta Negra',
+        detail: '1 noite, 2 pessoas · Vista parcial mar',
+        price: 176,
+        searchMode: 'hotels',
+        searchDestino: 'Natal',
+        ctaLabel: 'Ver hotel',
+      },
+      {
+        id: 'h-sp',
+        image: img('h-sp-business.jpg'),
+        imageAlt: 'Quarto moderno em hotel de negócios em São Paulo',
+        category: 'Hospedagens',
+        categoryBadge: 'Centro expandido',
+        title: 'Paulista Business Inn',
+        detail: '1 noite, 2 pessoas · Próx. à Paulista',
+        price: 215,
+        searchMode: 'hotels',
+        searchDestino: 'São Paulo',
+        ctaLabel: 'Ver hotel',
+      },
+    ],
+  },
+  {
+    id: 'flights',
+    title: 'Passagens baratas',
+    subtitle: 'Tarifas indicativas ida e volta saindo de São Paulo — sujeitas a disponibilidade e taxas.',
+    offers: [
+      {
+        id: 'p-rio',
+        image: img('p-rio.jpg'),
+        imageAlt: 'Estátua do Cristo Redentor no Corcovado, Rio de Janeiro',
+        category: 'Passagens',
+        categoryBadge: 'Nacional',
+        title: 'Voos para Rio de Janeiro',
+        detail: 'Preço ida e volta · Bagagem de mão incluída nas tarifas selecionadas',
+        price: 344,
+        priceWas: 489,
+        promo: 'Mais vendido',
+        searchMode: 'flights',
+        searchDestino: 'Rio de Janeiro',
+        ctaLabel: 'Buscar voos',
+      },
+      {
+        id: 'p-maceio',
+        image: img('p-maceio.jpg'),
+        imageAlt: 'Barco em águas cristalinas de Maceió',
+        category: 'Passagens',
+        categoryBadge: 'Nordeste',
+        title: 'Voos para Maceió',
+        detail: 'Preço ida e volta · Conexões em GRU ou CGH',
+        price: 412,
+        searchMode: 'flights',
+        searchDestino: 'Maceió',
+        ctaLabel: 'Buscar voos',
+      },
+      {
+        id: 'p-recife',
+        image: img('p-recife.jpg'),
+        imageAlt: 'Vista da orla e skyline de Recife, Pernambuco',
+        category: 'Passagens',
+        categoryBadge: 'Nordeste',
+        title: 'Voos para Recife',
+        detail: 'Preço ida e volta · Ideal para Porto de Galinhas',
+        price: 398,
+        searchMode: 'flights',
+        searchDestino: 'Recife',
+        ctaLabel: 'Buscar voos',
+      },
+      {
+        id: 'p-natal',
+        image: img('p-natal.jpg'),
+        imageAlt: 'Dunas e praia em Natal',
+        category: 'Passagens',
+        categoryBadge: 'Família',
+        title: 'Voos para Natal',
+        detail: 'Preço ida e volta · Alto verão com antecedência',
+        price: 428,
+        priceWas: 510,
+        searchMode: 'flights',
+        searchDestino: 'Natal',
+        ctaLabel: 'Buscar voos',
+      },
+      {
+        id: 'p-lisboa',
+        image: img('p-lisboa.jpg'),
+        imageAlt: 'Torre de Belém em Lisboa',
+        category: 'Passagens',
+        categoryBadge: 'Europa',
+        title: 'Voos para Lisboa',
+        detail: 'Preço ida e volta · Paradas selecionadas em MAD ou LIS direto sazonal',
+        price: 3290,
+        priceWas: 3890,
+        promo: '-15%',
+        searchMode: 'flights',
+        searchDestino: 'Lisboa',
+        ctaLabel: 'Buscar voos',
+      },
+      {
+        id: 'p-miami',
+        image: img('p-miami.jpg'),
+        imageAlt: 'Praia e arranha-céus em Miami Beach',
+        category: 'Passagens',
+        categoryBadge: 'EUA',
+        title: 'Voos para Miami',
+        detail: 'Preço ida e volta · Documentação internacional necessária',
+        price: 1849,
+        searchMode: 'flights',
+        searchDestino: 'Miami',
+        ctaLabel: 'Buscar voos',
+      },
+    ],
+  },
+  {
+    id: 'packages',
+    title: 'Pacotes imperdíveis',
+    subtitle: 'Voo + hotel com parcelamento — preço por pessoa em quarto duplo, conforme regulamento da agência.',
+    offers: [
+      {
+        id: 'pk-rio',
+        image: img('pk-rio.jpg'),
+        imageAlt: 'Vista aérea da orla e praia de Copacabana, Rio de Janeiro',
+        category: 'Pacotes',
+        categoryBadge: '4 noites',
+        title: 'Pacotes para Rio de Janeiro',
+        detail: 'Preço por pessoa · 4 noites + voo ida e volta',
+        price: 1299,
+        priceWas: 1590,
+        promo: 'Feriado',
+        searchMode: 'flights',
+        searchDestino: 'Rio de Janeiro',
+        ctaLabel: 'Montar pacote',
+      },
+      {
+        id: 'pk-maceio',
+        image: img('pk-maceio.jpg'),
+        imageAlt: 'Pacote Maceió com piscinas naturais',
+        category: 'Pacotes',
+        categoryBadge: '5 noites',
+        title: 'Pacotes para Maceió',
+        detail: 'Preço por pessoa · Resort com café da manhã',
+        price: 1899,
+        searchMode: 'flights',
+        searchDestino: 'Maceió',
+        ctaLabel: 'Montar pacote',
+      },
+      {
+        id: 'pk-natal',
+        image: img('pk-natal.jpg'),
+        imageAlt: 'Dunas de Genipabu na região de Natal, Rio Grande do Norte',
+        category: 'Pacotes',
+        categoryBadge: 'All inclusive',
+        title: 'Pacotes para Natal',
+        detail: 'Preço por pessoa · 5 noites · Traslado opcional',
+        price: 1750,
+        priceWas: 2100,
+        promo: '-17%',
+        searchMode: 'flights',
+        searchDestino: 'Natal',
+        ctaLabel: 'Montar pacote',
+      },
+      {
+        id: 'pk-recife',
+        image: img('pk-recife.jpg'),
+        imageAlt: 'Pacote Recife e Porto de Galinhas',
+        category: 'Pacotes',
+        categoryBadge: '6 noites',
+        title: 'Pacotes para Recife',
+        detail: 'Preço por pessoa · Inclui 2 dias em Porto de Galinhas',
+        price: 1980,
+        searchMode: 'flights',
+        searchDestino: 'Recife',
+        ctaLabel: 'Montar pacote',
+      },
+      {
+        id: 'pk-sp',
+        image: img('pk-sp.jpg'),
+        imageAlt: 'Pacote São Paulo cidade e gastronomia',
+        category: 'Pacotes',
+        categoryBadge: 'City tour',
+        title: 'Pacotes para São Paulo',
+        detail: 'Preço por pessoa · 3 noites + city tour incluído',
+        price: 980,
+        searchMode: 'flights',
+        searchDestino: 'São Paulo',
+        ctaLabel: 'Montar pacote',
+      },
+      {
+        id: 'pk-lisboa',
+        image: img('pk-lisboa.jpg'),
+        imageAlt: 'Panorama de Lisboa com o rio Tejo ao fundo',
+        category: 'Pacotes',
+        categoryBadge: 'Europa',
+        title: 'Pacotes para Lisboa',
+        detail: 'Preço por pessoa · 7 noites · Seguro viagem sugerido',
+        price: 6890,
+        priceWas: 7490,
+        promo: 'Europa',
+        searchMode: 'flights',
+        searchDestino: 'Lisboa',
+        ctaLabel: 'Montar pacote',
+      },
+    ],
+  },
+]

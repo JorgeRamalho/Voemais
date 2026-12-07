@@ -1,0 +1,37 @@
+const ids = [
+  'photo-1543411433-9076da8af2f6',
+  'photo-1555881400-63d23d0d6c65',
+  'photo-1524492412937-d050f9a4bb62',
+  'photo-1555881400-74d7acaacd8b',
+  'photo-1483729558449-99ef09a8c325',
+  'photo-1518391846018-371170994859',
+  'photo-1548013146-79d0f3d0b2f2',
+  'photo-1473496169904-658ba7c44d8b',
+  'photo-1505761671935-60b3a742bfa9',
+  'photo-1531799951968-abf34bb34718',
+  'photo-1506976785307-e558b10ebbc8',
+  'photo-1605647540914-8fc0e8a3b696',
+  'photo-1571115764595-644a1f5a55be',
+  'photo-1562883676-8c7feb83f19b',
+  'photo-1571008887538-b36bb1f77515',
+  'photo-1613449486532-4c44d0da5461',
+  'photo-1545569341-9eb2b22479b2',
+  'photo-1514215265083-d50c2849bd28',
+  'photo-1585208798174-65663c0c0371',
+  'photo-1556599448-1c148d1e1d9e',
+  'photo-1596436889104-44860fa99129',
+  'photo-1583422409516-2895a77efded',
+  'photo-1502602898536-47ad22581b52',
+  'photo-1525011268546-bf3f9b007d69',
+  'photo-1566073771259-6a8506099945',
+  'photo-1571896349842-33c89424de2d',
+  'photo-1445019980597-93cc8ae224d9',
+  'photo-1520250497591-112f2f40a3f4',
+  'photo-1501117716985-c55d2eca85a7',
+  'photo-1512453979798-5ea266f8880c',
+]
+for (const id of ids) {
+  const u = `https://images.unsplash.com/${id}?w=100&q=10`
+  const r = await fetch(u, { method: 'HEAD' })
+  console.log(r.ok ? 'OK ' + id : 'NO ' + id + ' ' + r.status)
+}

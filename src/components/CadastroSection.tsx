@@ -5,11 +5,13 @@ const benefits = [
   { icon: '🎫', text: 'Acompanhe milhas e movimentações no painel' },
   { icon: '💎', text: 'Escolha o plano Bronze, Prata ou Ouro' },
   { icon: '🔒', text: 'Dados protegidos conforme nossa política de privacidade' },
+  { icon: '📞', text: 'Suporte humano quando você precisar, do planejamento ao embarque.' },
+  { icon: '🚗', text: 'Retire e devolva no aeroporto ou no centro da cidade.' },
 ] as const
 
 function CadastroSection() {
   return (
-    <section className="quick-register" id="cadastro" aria-labelledby="cadastro-heading">
+    <section className="quick-register" id="cadastro-home" aria-labelledby="cadastro-heading">
       <div className="container">
         <div className="quick-register-inner">
           <div className="quick-register-info">

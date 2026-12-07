@@ -1,52 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
-import { scrollToElementId } from '../utils/scrollToSection'
+import { Link } from 'react-router-dom'
 
 const DESTINOS = [
-  { code: 'GIG', city: 'Rio de Janeiro', country: 'Brasil' },
-  { code: 'LIS', city: 'Lisboa', country: 'Portugal' },
-  { code: 'CUN', city: 'Cancún', country: 'México' },
-  { code: 'FCO', city: 'Roma', country: 'Itália' },
-  { code: 'MIA', city: 'Miami', country: 'EUA' },
-  { code: 'CDG', city: 'Paris', country: 'França' },
+  { code: 'GIG', city: 'Rio de Janeiro', gate: 'B12', seat: '14A' },
+  { code: 'SSA', city: 'Salvador', gate: 'C04', seat: '08C' },
+  { code: 'LIS', city: 'Lisboa', gate: 'A21', seat: '02A' },
+  { code: 'MIA', city: 'Miami', gate: 'D18', seat: '11F' },
 ] as const
 
-const MARQUEE = [
-  'Rio de Janeiro',
-  'Lisboa',
-  'Cancún',
-  'Roma',
-  'Miami',
-  'Paris',
-  'Tóquio',
-  'Buenos Aires',
-  'Nova York',
-  'Fernando de Noronha',
-]
-
-const STARS = [
-  { top: '8%', left: '6%', size: 2, delay: '0s' },
-  { top: '14%', left: '18%', size: 3, delay: '0.6s' },
-  { top: '22%', left: '31%', size: 2, delay: '1.2s' },
-  { top: '9%', left: '48%', size: 2, delay: '0.3s' },
-  { top: '18%', left: '62%', size: 3, delay: '1.8s' },
-  { top: '11%', left: '78%', size: 2, delay: '0.9s' },
-  { top: '28%', left: '88%', size: 2, delay: '1.4s' },
-  { top: '36%', left: '12%', size: 2, delay: '2s' },
-  { top: '42%', left: '72%', size: 3, delay: '0.4s' },
-  { top: '7%', left: '92%', size: 2, delay: '1.1s' },
-  { top: '48%', left: '4%', size: 2, delay: '1.6s' },
-  { top: '16%', left: '54%', size: 2, delay: '0.2s' },
-]
-
-const PERKS = [
-  { value: '5.000', label: 'milhas na hora' },
-  { value: '20%', label: 'off no 1º voo' },
-  { value: '30 dias', label: 'de Prata grátis' },
-]
-
-const MILES_TARGET = 5000
-
-type TimeLeft = { days: number; hours: number; minutes: number; seconds: number }
+/** Tráfego aéreo de fundo — alturas, velocidades e sentidos (leste/oeste) */
+const SKY_TRAFFIC = [
+  { id: 'p1', top: '12%', scale: 1, opacity: 0.95, duration: 20, delay: 0, direction: 'east' },
+  { id: 'p2', top: '28%', scale: 0.72, opacity: 0.6, duration: 32, delay: -6, direction: 'west' },
+  { id: 'p3', top: '46%', scale: 0.58, opacity: 0.48, duration: 38, delay: -14, direction: 'east' },
+  { id: 'p4', top: '20%', scale: 0.65, opacity: 0.55, duration: 26, delay: -10, direction: 'west' },
+  { id: 'p5', top: '62%', scale: 0.5, opacity: 0.4, duration: 44, delay: -22, direction: 'east' },
+] as const
 
 function endOfMonthMs(): number {
   const now = new Date()
@@ -57,7 +26,7 @@ function pad(value: number): string {
   return String(value).padStart(2, '0')
 }
 
-function remainingUntil(target: number): TimeLeft {
+function remaining(target: number) {
   const diff = Math.max(0, target - Date.now())
   return {
     days: Math.floor(diff / 86_400_000),
@@ -67,255 +36,184 @@ function remainingUntil(target: number): TimeLeft {
   }
 }
 
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(false)
-
-  useEffect(() => {
-    const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const sync = () => setReduced(media.matches)
-    sync()
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
-  }, [])
-
-  return reduced
-}
-
 function PromoBanner() {
-  const reducedMotion = usePrefersReducedMotion()
   const sectionRef = useRef<HTMLElement>(null)
+  const stageRef = useRef<HTMLDivElement>(null)
+  const deadline = useRef(endOfMonthMs())
   const [inView, setInView] = useState(false)
   const [destIndex, setDestIndex] = useState(0)
-  const [miles, setMiles] = useState(0)
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => remainingUntil(endOfMonthMs()))
-  const deadline = useRef(endOfMonthMs())
+  const [clock, setClock] = useState(() => remaining(deadline.current))
 
   const destino = DESTINOS[destIndex]
-  const boardingDate = new Intl.DateTimeFormat('pt-BR').format(new Date())
+  const issued = new Intl.DateTimeFormat('pt-BR').format(new Date())
 
   useEffect(() => {
     const node = sectionRef.current
     if (!node) return
-
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) setInView(true)
       },
-      { threshold: 0.28 },
+      { threshold: 0.25 },
     )
-
     observer.observe(node)
     return () => observer.disconnect()
   }, [])
 
   useEffect(() => {
-    const tick = () => setTimeLeft(remainingUntil(deadline.current))
+    const tick = () => setClock(remaining(deadline.current))
     tick()
     const id = window.setInterval(tick, 1000)
     return () => window.clearInterval(id)
   }, [])
 
   useEffect(() => {
-    if (reducedMotion || !inView) return
+    if (!inView) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const id = window.setInterval(() => {
       setDestIndex((current) => (current + 1) % DESTINOS.length)
-    }, 2800)
+    }, 3200)
     return () => window.clearInterval(id)
-  }, [inView, reducedMotion])
+  }, [inView])
 
-  useEffect(() => {
-    if (!inView) return
-    if (reducedMotion) {
-      setMiles(MILES_TARGET)
-      return
-    }
-
-    let frame = 0
-    const started = performance.now()
-    const duration = 1600
-
-    const animate = (now: number) => {
-      const progress = Math.min(1, (now - started) / duration)
-      const eased = 1 - (1 - progress) ** 3
-      setMiles(Math.round(MILES_TARGET * eased))
-      if (progress < 1) frame = requestAnimationFrame(animate)
-    }
-
-    frame = requestAnimationFrame(animate)
-    return () => cancelAnimationFrame(frame)
-  }, [inView, reducedMotion])
-
-  const goToCadastro = () => {
-    scrollToElementId('cadastro')
+  const onTilt = (event: React.MouseEvent<HTMLDivElement>) => {
+    const stage = stageRef.current
+    if (!stage) return
+    const box = stage.getBoundingClientRect()
+    const x = (event.clientX - box.left) / box.width - 0.5
+    const y = (event.clientY - box.top) / box.height - 0.5
+    stage.style.setProperty('--tilt-x', `${(-y * 12).toFixed(2)}deg`)
+    stage.style.setProperty('--tilt-y', `${(x * 16).toFixed(2)}deg`)
   }
 
-  const marqueeItems = [...MARQUEE, ...MARQUEE]
+  const resetTilt = () => {
+    const stage = stageRef.current
+    if (!stage) return
+    stage.style.removeProperty('--tilt-x')
+    stage.style.removeProperty('--tilt-y')
+  }
 
   return (
     <section
       ref={sectionRef}
-      className={`promo-banner${inView ? ' is-inview' : ''}`}
       id="promocao"
-      aria-labelledby="promo-heading"
+      className={`pass-promo${inView ? ' is-visible' : ''}`}
+      aria-labelledby="pass-promo-title"
     >
-      <div className="promo-sky" aria-hidden="true">
-        <div className="promo-aurora promo-aurora--left" />
-        <div className="promo-aurora promo-aurora--right" />
-        <div className="promo-horizon" />
-        {STARS.map((star) => (
-          <span
-            key={`${star.top}-${star.left}`}
-            className="promo-star"
-            style={{
-              top: star.top,
-              left: star.left,
-              width: star.size,
-              height: star.size,
-              animationDelay: star.delay,
-            }}
-          />
-        ))}
-        <div className="promo-cloud promo-cloud--a" />
-        <div className="promo-cloud promo-cloud--b" />
-        <div className="promo-cloud promo-cloud--c" />
-        <svg className="promo-route" viewBox="0 0 1200 280" preserveAspectRatio="none">
-          <path
-            d="M-20 190 C 180 40, 360 240, 560 110 S 920 40, 1220 150"
-            fill="none"
-            stroke="rgba(255,255,255,0.28)"
-            strokeWidth="2"
-            strokeDasharray="8 10"
-          />
-        </svg>
-        <div className="promo-plane" aria-hidden="true">
-          <svg viewBox="0 0 72 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path
-              d="M2 18.5 L28 16 L44 4 L48 6 L38 17 L62 16 L68 12 L70 14 L62 20 L38 21 L46 28 L41 29 L28 21 L8 24 L2 18.5Z"
-              fill="url(#promoPlaneFill)"
-            />
-            <defs>
-              <linearGradient id="promoPlaneFill" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#FFFFFF" />
-                <stop offset="100%" stopColor="#FFA94D" />
-              </linearGradient>
-            </defs>
-          </svg>
-        </div>
-      </div>
-
-      <div className="container promo-banner-inner">
-        <div className="promo-copy">
-          <p className="promo-kicker">Campanha Primeira Decolagem</p>
-          <h2 id="promo-heading">
-            Cadastre-se e decole com{' '}
-            <span className="promo-miles">{miles.toLocaleString('pt-BR')}</span> milhas
-          </h2>
-          <p className="promo-lead">
-            Escolheu o plano? Agora garanta o bônus de boas-vindas. Novos passageiros
-            ganham milhas na hora, desconto no primeiro voo e um gostinho do Prata.
-          </p>
-
-          <ul className="promo-perks">
-            {PERKS.map((perk) => (
-              <li key={perk.label}>
-                <strong>{perk.value}</strong>
-                <span>{perk.label}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="promo-countdown" aria-label="Tempo restante da oferta">
-            <p className="promo-countdown-label">A oferta encerra em</p>
-            <div className="promo-countdown-grid">
-              {(
-                [
-                  [timeLeft.days, 'dias'],
-                  [timeLeft.hours, 'hrs'],
-                  [timeLeft.minutes, 'min'],
-                  [timeLeft.seconds, 'seg'],
-                ] as const
-              ).map(([value, label]) => (
-                <div key={label} className="promo-time">
-                  <span className="promo-time-value">{pad(value)}</span>
-                  <span className="promo-time-label">{label}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="promo-actions">
-            <button type="button" className="btn btn-accent btn-lg" onClick={goToCadastro}>
-              Quero decolar agora
-            </button>
-            <p className="promo-fineprint">
-              Válido para novos cadastros. Milhas creditadas após a confirmação da conta.
-            </p>
-          </div>
-        </div>
-
-        <div className="promo-ticket-wrap">
-          <article className="promo-ticket" aria-label="Cartão de embarque promocional">
-            <header className="promo-ticket-top">
-              <span className="promo-ticket-brand">Voe Mais</span>
-              <span className="promo-ticket-flight">VM 2506</span>
-            </header>
-            <div className="promo-ticket-route">
-              <div>
-                <span className="promo-ticket-code">GRU</span>
-                <span className="promo-ticket-city">São Paulo</span>
-              </div>
-              <div className="promo-ticket-path" aria-hidden="true">
-                <span />
-                <svg viewBox="0 0 24 12" width="28" height="14">
-                  <path d="M2 8 L10 7 L16 2 L18 3 L14 8 L22 8 L23 6 L24 7 L22 10 L14 10 L16 12 L14 12 L8 10 L2 11 Z" fill="currentColor" />
+      <div className="pass-promo-sky" aria-hidden="true">
+        <div className="pass-promo-airspace">
+          {SKY_TRAFFIC.map((flight) => (
+            <span
+              key={flight.id}
+              className={`pass-promo-plane pass-promo-plane--${flight.direction}`}
+              style={
+                {
+                  top: flight.top,
+                  '--pass-scale': flight.scale,
+                  '--pass-opacity': flight.opacity,
+                  '--pass-duration': `${flight.duration}s`,
+                  animationDelay: `${flight.delay}s`,
+                } as React.CSSProperties
+              }
+            >
+              <span className="pass-promo-contrail" />
+              <span className="pass-promo-plane-icon">
+                <svg viewBox="0 0 48 24" width={44} height={22} aria-hidden focusable="false">
+                  <path
+                    fill="currentColor"
+                    d="M1 14 20 12 32 3l4 2-8 9 16-1 5-4 2 2-8 6-16 1 6 9-5 1-14-8-13 3z"
+                  />
                 </svg>
-                <span />
-              </div>
-              <div>
-                <span key={destino.code} className="promo-ticket-code promo-ticket-dest">
-                  {destino.code}
-                </span>
-                <span className="promo-ticket-city">{destino.city}</span>
-              </div>
-            </div>
-            <dl className="promo-ticket-meta">
-              <div>
-                <dt>Passageiro</dt>
-                <dd>Você</dd>
-              </div>
-              <div>
-                <dt>Data</dt>
-                <dd>{boardingDate}</dd>
-              </div>
-              <div>
-                <dt>Classe</dt>
-                <dd>Bônus</dd>
-              </div>
-              <div>
-                <dt>Destino</dt>
-                <dd>{destino.country}</dd>
-              </div>
-            </dl>
-            <div className="promo-ticket-perforation" aria-hidden="true" />
-            <footer className="promo-ticket-bottom">
-              <div className="promo-barcode" aria-hidden="true" />
-              <span className="promo-ticket-gate">Portão A1 · Embarque aberto</span>
-            </footer>
-            <div className="promo-stamp" aria-hidden="true">
-              <span>5.000</span>
-              <small>milhas</small>
-            </div>
-          </article>
-        </div>
-      </div>
-
-      <div className="promo-marquee" aria-hidden="true">
-        <div className="promo-marquee-track">
-          {marqueeItems.map((city, index) => (
-            <span key={`${city}-${index}`}>
-              ✈ {city}
+              </span>
             </span>
           ))}
+        </div>
+      </div>
+
+      <div className="container pass-promo-layout">
+        <div className="pass-promo-copy">
+          <p className="pass-promo-kicker">Campanha embarque imediato</p>
+          <h2 id="pass-promo-title">Seu bilhete de boas-vindas já está impresso</h2>
+          <p>
+            Escolheu o plano? Cadastre-se e retire 5.000 milhas, 20% na primeira passagem e
+            15 dias do plano Prata — como se o cartão de embarque já estivesse na sua mão.
+          </p>
+          <ul className="pass-promo-perks">
+            <li><strong>5.000</strong> milhas na confirmação</li>
+            <li><strong>20%</strong> off no 1º voo</li>
+            <li><strong>15 dias</strong> de Prata grátis</li>
+          </ul>
+          <p className="pass-promo-timer" aria-label="Tempo restante da oferta">
+            Oferta até o fim do mês · {pad(clock.days)}d {pad(clock.hours)}h {pad(clock.minutes)}m {pad(clock.seconds)}s
+          </p>
+          <Link to="/cadastro" className="btn btn-accent btn-lg">
+            Retirar meu bilhete
+          </Link>
+        </div>
+
+        <div
+          ref={stageRef}
+          className="pass-promo-stage"
+          onMouseMove={onTilt}
+          onMouseLeave={resetTilt}
+        >
+          <div className="boarding-pass-rig">
+          <article className="boarding-pass" aria-label="Bilhete promocional Voe Mais">
+            <div className="boarding-pass-sheet">
+              <div className="boarding-pass-main">
+                <header className="boarding-pass-head">
+                  <span className="boarding-pass-brand">VOE MAIS</span>
+                  <span className="boarding-pass-class">BÔNUS</span>
+                </header>
+                <p className="boarding-pass-flight">VM 2506 · econômico</p>
+                <div className="boarding-pass-route">
+                  <div>
+                    <span className="boarding-pass-code">GRU</span>
+                    <span className="boarding-pass-city">São Paulo</span>
+                  </div>
+                  <div className="boarding-pass-path" aria-hidden="true">
+                    <i />
+                  </div>
+                  <div className="boarding-pass-dest" key={destino.code}>
+                    <span className="boarding-pass-code">{destino.code}</span>
+                    <span className="boarding-pass-city">{destino.city}</span>
+                  </div>
+                </div>
+                <dl className="boarding-pass-grid">
+                  <div>
+                    <dt>Passageiro</dt>
+                    <dd>VOCÊ</dd>
+                  </div>
+                  <div>
+                    <dt>Data</dt>
+                    <dd>{issued}</dd>
+                  </div>
+                  <div>
+                    <dt>Portão</dt>
+                    <dd>{destino.gate}</dd>
+                  </div>
+                  <div>
+                    <dt>Assento</dt>
+                    <dd>{destino.seat}</dd>
+                  </div>
+                </dl>
+                <div className="boarding-pass-barcode" aria-hidden="true" />
+              </div>
+              <div className="boarding-pass-tear" aria-hidden="true" />
+              <aside className="boarding-pass-stub">
+                <span>VM 2506</span>
+                <strong>5.000</strong>
+                <small>milhas</small>
+                <span className="boarding-pass-stub-code">{destino.code}</span>
+              </aside>
+              <span className="boarding-pass-stamp" aria-hidden="true">
+                embarque
+                <b>aberto</b>
+              </span>
+              <span className="boarding-pass-sheen" aria-hidden="true" />
+            </div>
+          </article>
+          </div>
         </div>
       </div>
     </section>

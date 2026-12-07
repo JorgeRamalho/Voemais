@@ -3,6 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import type { LoginData, FormErrors } from '../types'
 import { useAuth } from '../context/useAuth'
 import { isValidEmail } from '../utils/validation'
+import AuthGoogleSection from './AuthGoogleSection'
 
 function LoginForm() {
   const navigate = useNavigate()
@@ -79,6 +80,12 @@ function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
+      <AuthGoogleSection intent="signin" onError={(message) => setErrors({ form: message })} />
+
+      {errors.form && (
+        <span className="form-error auth-form-banner" role="alert">{errors.form}</span>
+      )}
+
       <div className="form-group">
         <label className="form-label" htmlFor="email">E-mail</label>
         <input
@@ -165,8 +172,6 @@ function LoginForm() {
       >
         {loading ? <span className="spinner" /> : 'Entrar'}
       </button>
-
-      {errors.form && <span className="form-error" style={{ display: 'block', textAlign: 'center', marginTop: '0.5rem' }}>{errors.form}</span>}
 
       <div className="form-footer">
         Não tem uma conta? <Link to="/cadastro">Cadastre-se</Link>

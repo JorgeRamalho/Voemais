@@ -63,7 +63,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         question: 'Onde busco voos, hotéis e outros serviços?',
         paragraphs: [
           'Você pode buscar na home (seção de busca com âncora #busca) ou na página dedicada Reservas (/reservas).',
-          'As abas Voos, Hotéis, Rent, Passeios, Bares e Restaurantes alternam o tipo de serviço; o botão de envio muda conforme a aba selecionada.',
+          'As abas Voos, Hotéis, Carros, Passeios, Bares e Restaurantes alternam o tipo de serviço; o botão de envio muda conforme a aba selecionada.',
         ],
         tips: [
           'Na home, links do rodapé em Serviços já abrem com ?tipo=flights, ?tipo=hotels etc.',

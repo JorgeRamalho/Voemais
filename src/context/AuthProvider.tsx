@@ -16,6 +16,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(session.user)
   }, [])
 
+  const loginWithGoogle = useCallback(async (credential: string, remember = true) => {
+    const session = await authService.loginWithGoogle(credential, remember)
+    setUser(session.user)
+  }, [])
+
   const register = useCallback(async (data: RegisterData) => {
     const session = await authService.register(data)
     setUser(session.user)
@@ -33,6 +38,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: user !== null,
         isLoading,
         login,
+        loginWithGoogle,
         register,
         logout,
         setUser,

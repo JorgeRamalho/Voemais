@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { FormErrors } from '../types'
 import Carousel from '../components/Carousel'
@@ -10,9 +10,12 @@ import { SEARCH_TABS, type SearchMode } from '../constants/searchTabs'
 import { HOME_SEARCH_ID } from '../data/siteMap'
 import { scrollToHomeSearchWhenReady } from '../utils/scrollToHomeSearch'
 import { scrollToElementWhenReady } from '../utils/scrollToSection'
+import { scrollToTopReliable } from '../utils/scrollToTopReliable'
 import { FlightPassengersSelect } from '../components/FlightPassengersSelect'
 import { FlightTripDateFields, FlightTripTypeBar } from '../components/FlightTripDateFields'
 import { PlaceSuggestInput } from '../components/PlaceSuggestInput'
+import { FlightRouteFields } from '../components/FlightRouteFields'
+import DestinationDealsSection from '../components/DestinationDealsSection'
 import { usePageTitle } from '../utils/usePageTitle'
 import {
   todayISO,
@@ -25,12 +28,12 @@ import {
 } from '../utils/validation'
 
 const features = [
-  { icon: '📝', bg: 'blue', title: 'Cadastro Simplificado', desc: 'Matrícula rápida e intuitiva. Preencha seus dados em poucos minutos e comece a voar.' },
-  { icon: '🛂', bg: 'teal', title: 'Segurança Total', desc: 'Seus dados protegidos com criptografia de ponta a ponta. Conformidade com a LGPD.' },
-  { icon: '📈', bg: 'green', title: 'Painel Completo', desc: 'Acompanhe seus voos, histórico, milhas e muito mais em um só lugar.' },
-  { icon: '💎', bg: 'gold', title: 'Planos Flexíveis', desc: 'Do Bronze ao Ouro. Escolha o plano que se adapta ao seu estilo de voar.' },
-  { icon: '🗺️', bg: 'purple', title: 'Destinos Globais', desc: 'Conecte-se com os principais aeroportos nacionais e internacionais.' },
-  { icon: '📞', bg: 'blue', title: 'Suporte 24h', desc: 'Equipe dedicada pronta para ajudar você em qualquer momento da jornada.' },
+  { icon: '✈️', bg: 'blue', title: 'Voos nacionais e internacionais', desc: 'Busque passagens com ida simples ou ida e volta em poucos cliques.' },
+  { icon: '🏨', bg: 'teal', title: 'Hotéis e hospedagem', desc: 'Combine sua passagem com estadia nos principais destinos.' },
+  { icon: '🚗', bg: 'green', title: 'Carros e transfers', desc: 'Retire e devolva no aeroporto ou no centro da cidade.' },
+  { icon: '🗺️', bg: 'purple', title: 'Passeios e experiências', desc: 'Tours, atrações e roteiros para aproveitar cada destino.' },
+  { icon: '🛂', bg: 'gold', title: 'Conta segura', desc: 'Dados protegidos e conformidade com a LGPD em todo o portal.' },
+  { icon: '📞', bg: 'blue', title: 'Atendimento dedicado', desc: 'Suporte humano quando você precisar, do planejamento ao embarque.' },
 ]
 
 function searchModeFromSearch(search: string): SearchMode | null {
@@ -50,6 +53,7 @@ function Home() {
 
   const [flightComVolta, setFlightComVolta] = useState(false)
   const focusVoltaOnShow = useRef(false)
+  const homeBootKeyRef = useRef<string | null>(null)
   const [flightSearch, setFlightSearch] = useState({
     origem: '', destino: '', dataIda: '', dataVolta: '', passageiros: '',
   })
@@ -85,9 +89,32 @@ function Home() {
 
   const minDate = todayISO()
 
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [])
+
   useEffect(() => {
     const hashId = location.hash.replace(/^#/, '')
     const fromQuery = searchModeFromSearch(location.search)
+
+    if (homeBootKeyRef.current === null) {
+      homeBootKeyRef.current = location.key
+      if (location.hash || location.search) {
+        window.history.replaceState(null, '', '/')
+      }
+      return scrollToTopReliable('auto')
+    }
+
+    if (location.key === homeBootKeyRef.current) {
+      return
+    }
+
+    homeBootKeyRef.current = location.key
+
+    if (hashId === 'cadastro') {
+      window.history.replaceState(null, '', '/')
+      return scrollToTopReliable('auto')
+    }
 
     if (hashId === HOME_SEARCH_ID || fromQuery) {
       return scrollToHomeSearchWhenReady('smooth')
@@ -96,11 +123,37 @@ function Home() {
     if (hashId) {
       return scrollToElementWhenReady(hashId, 'smooth')
     }
-  }, [location.search, location.hash, mode])
+  }, [location.pathname, location.search, location.hash, location.key])
+
+  useEffect(() => {
+    const st = location.state as { mode?: SearchMode; destino?: string; origem?: string } | null
+    if (!st) return
+    if (st.mode) {
+      setMode(st.mode)
+      setSearchErrors({})
+    }
+    if (st.destino) {
+      if (st.mode === 'hotels') {
+        setHotelSearch((prev) => ({ ...prev, destino: st.destino! }))
+      } else if (st.mode === 'tours') {
+        setTourSearch((prev) => ({ ...prev, destino: st.destino! }))
+      } else {
+        setFlightSearch((prev) => ({ ...prev, destino: st.destino! }))
+      }
+    }
+    if (st.origem) {
+      setFlightSearch((prev) => ({ ...prev, origem: st.origem! }))
+    }
+  }, [location.state])
 
   const handleFlightChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFlightSearch(prev => ({ ...prev, [e.target.name]: e.target.value }))
     if (searchErrors[e.target.name]) setSearchErrors(prev => ({ ...prev, [e.target.name]: '' }))
+  }
+
+  const handleFlightRouteSwap = () => {
+    setFlightSearch((prev) => ({ ...prev, origem: prev.destino, destino: prev.origem }))
+    setSearchErrors((prev) => ({ ...prev, origem: '', destino: '' }))
   }
 
   const handleFlightTripTypeChange = (comVolta: boolean) => {
@@ -195,10 +248,19 @@ function Home() {
 
   return (
     <main className="main-content" id="main-content">
-      <Carousel />
+      <section className="home-hero" aria-label="Busca com destinos em destaque">
+        <Carousel />
 
-      <div className="container search-box-overlap">
+        <div className="container search-box-overlap">
         <div className="search-box" id="busca">
+          <div className="home-search-intro">
+            <h1 className="home-search-title">
+              Encontre voos, tudo o que você precisa para a sua viagem esta aqui
+            </h1>
+            <p className="home-search-subtitle">
+              Compare opções, reservas, rent car, bares, com a VoeMais — sua jornada começa aqui ao infinito e além.
+            </p>
+          </div>
           <div className="search-tabs-row" role="tablist" aria-label="Tipo de busca">
             {SEARCH_TABS.map(tab => (
               <button
@@ -217,62 +279,44 @@ function Home() {
 
           {mode === 'flights' ? (
             <form onSubmit={handleSearch} noValidate className="flight-search-form">
-              <div className="flight-search-fields">
+              <div className={`search-box-grid search-box-grid--flights${flightComVolta ? ' has-volta' : ''}`}>
+                <FlightRouteFields
+                  idPrefix="flight"
+                  origem={flightSearch.origem}
+                  destino={flightSearch.destino}
+                  errors={searchErrors}
+                  onChange={handleFlightChange}
+                  onSwap={handleFlightRouteSwap}
+                />
+                <FlightTripDateFields
+                  idPrefix="flight"
+                  comVolta={flightComVolta}
+                  focusVoltaOnShowRef={focusVoltaOnShow}
+                  dataIda={flightSearch.dataIda}
+                  dataVolta={flightSearch.dataVolta}
+                  minDate={minDate}
+                  errors={searchErrors}
+                  onChange={handleFlightChange}
+                />
+                <div className="form-group search-field">
+                  <label className="form-label" htmlFor="flight-passageiros">Passageiros</label>
+                  <FlightPassengersSelect
+                    id="flight-passageiros"
+                    name="passageiros"
+                    value={flightSearch.passageiros}
+                    onChange={handleFlightChange}
+                    hasError={Boolean(searchErrors.passageiros)}
+                  />
+                  {searchErrors.passageiros && <span className="form-error">{searchErrors.passageiros}</span>}
+                </div>
+              </div>
+              <div className="flight-search-footer">
                 <FlightTripTypeBar
                   idPrefix="flight"
                   comVolta={flightComVolta}
                   onTripTypeChange={handleFlightTripTypeChange}
                 />
-                <div className={`search-box-grid search-box-grid--flights${flightComVolta ? ' has-volta' : ''}`}>
-                  <div className="form-group search-field">
-                    <label className="form-label" htmlFor="flight-origem">Origem</label>
-                    <PlaceSuggestInput
-                      id="flight-origem"
-                      name="origem"
-                      searchScope="global"
-                      value={flightSearch.origem}
-                      onChange={handleFlightChange}
-                      hasError={Boolean(searchErrors.origem)}
-                    />
-                    {searchErrors.origem && <span className="form-error">{searchErrors.origem}</span>}
-                  </div>
-                  <div className="form-group search-field">
-                    <label className="form-label" htmlFor="flight-destino">Destino</label>
-                    <PlaceSuggestInput
-                      id="flight-destino"
-                      name="destino"
-                      searchScope="global"
-                      value={flightSearch.destino}
-                      onChange={handleFlightChange}
-                      hasError={Boolean(searchErrors.destino)}
-                    />
-                    {searchErrors.destino && <span className="form-error">{searchErrors.destino}</span>}
-                  </div>
-                  <FlightTripDateFields
-                    idPrefix="flight"
-                    comVolta={flightComVolta}
-                    focusVoltaOnShowRef={focusVoltaOnShow}
-                    dataIda={flightSearch.dataIda}
-                    dataVolta={flightSearch.dataVolta}
-                    minDate={minDate}
-                    errors={searchErrors}
-                    onChange={handleFlightChange}
-                  />
-                  <div className="form-group search-field">
-                    <label className="form-label" htmlFor="flight-passageiros">Passageiros</label>
-                    <FlightPassengersSelect
-                      id="flight-passageiros"
-                      name="passageiros"
-                      value={flightSearch.passageiros}
-                      onChange={handleFlightChange}
-                      hasError={Boolean(searchErrors.passageiros)}
-                    />
-                    {searchErrors.passageiros && <span className="form-error">{searchErrors.passageiros}</span>}
-                  </div>
-                </div>
-              </div>
-              <div className="search-box-actions">
-                <button type="submit" className="btn btn-primary" disabled={searching}>
+                <button type="submit" className="btn btn-primary flight-search-submit" disabled={searching}>
                   {searching ? <><span className="spinner spinner-dark" /> Buscando...</> : 'Buscar Voos'}
                 </button>
               </div>
@@ -443,22 +487,17 @@ function Home() {
           )}
         </div>
       </div>
-
-      <section style={{ padding: '5rem 0', background: 'var(--color-primary)', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
-        <div className="container">
-          <h2 style={{ color: 'white', marginBottom: '1rem' }}>Vamos embarcar? <span aria-hidden="true">✈️</span></h2>
-          <p style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '500px', margin: '0 auto 2rem', fontSize: '1.125rem' }}>
-            Cadastre-se agora e descubra um novo jeito de voar.
-          </p>
-          <Link to="/cadastro" className="btn btn-accent btn-lg">Criar Conta Gratuita</Link>
-        </div>
       </section>
+
+      <DestinationDealsSection />
+
+      <PromoBanner />
 
       <section className="features" id="recursos">
         <div className="container">
           <div className="features-header">
-            <h2 className="text-gradient">Tudo que você precisa</h2>
-            <p>Do cadastro ao embarque, oferecemos a melhor experiência para sua jornada.</p>
+            <h2 className="text-gradient">Tudo para sua viagem</h2>
+            <p>Busca, reserva e acompanhamento em um portal feito para quem viaja mais.</p>
           </div>
           <div className="features-grid">
             {features.map((feat, i) => (
@@ -475,11 +514,11 @@ function Home() {
       <section className="hero" style={{ padding: 'var(--space-12) 0' }}>
         <div className="container">
           <div className="hero-content" style={{ maxWidth: '100%', textAlign: 'center', margin: '0 auto' }}>
-            <h1 className="animate-fade-in-up hero-title">
+            <h2 className="animate-fade-in-up hero-title">
               Voe<span className="highlight hero-space">Mais</span> Alto, Voe<span className="highlight hero-space">Mais</span> Longe
-            </h1>
+            </h2>
             <p className="animate-fade-in-up stagger-2" style={{ margin: '0 auto 1.5rem', maxWidth: '550px' }}>
-              Sua jornada começa aqui. Cadastre-se em segundos e tenha acesso ao melhor portal de aviação com recursos exclusivos para você.
+              Assine um plano, acumule benefícios e tenha suporte prioritário nas suas próximas reservas.
             </p>
             <div className="hero-actions animate-fade-in-up stagger-3" style={{ justifyContent: 'center' }}>
               <Link to="/cadastro" className="btn btn-accent btn-lg">Cadastre-se Grátis</Link>
@@ -497,7 +536,15 @@ function Home() {
 
       <PlanosSection />
 
-      <PromoBanner />
+      <section style={{ padding: '5rem 0', background: 'var(--color-primary)', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
+        <div className="container">
+          <h2 style={{ color: 'white', marginBottom: '1rem' }}>Pronto para viajar? <span aria-hidden="true">✈️</span></h2>
+          <p style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '500px', margin: '0 auto 2rem', fontSize: '1.125rem' }}>
+            Crie sua conta gratuita e gerencie reservas, planos e benefícios em um só painel.
+          </p>
+          <Link to="/cadastro" className="btn btn-accent btn-lg">Criar conta gratuita</Link>
+        </div>
+      </section>
 
       <CadastroSection />
     </main>

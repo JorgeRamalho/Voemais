@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import { AuthProvider } from './context/AuthProvider'
 import { LegalConsentProvider } from './context/LegalConsentContext'
@@ -6,25 +7,38 @@ import LegalPolicyHost from './components/LegalPolicyHost'
 import Header from './components/Header'
 import Footer from './components/Footer'
 import SkipLink from './components/SkipLink'
+import ScrollToTop from './components/ScrollToTop'
 import ProtectedRoute from './components/ProtectedRoute'
-import Home from './pages/Home'
-import Login from './pages/Login'
-import Register from './pages/Register'
-import Dashboard from './pages/Dashboard'
-import Booking from './pages/Booking'
-import Contact from './pages/Contact'
-import Help from './pages/Help'
-import NotFound from './pages/NotFound'
+
+const Home = lazy(() => import('./pages/Home'))
+const Login = lazy(() => import('./pages/Login'))
+const Register = lazy(() => import('./pages/Register'))
+const Dashboard = lazy(() => import('./pages/Dashboard'))
+const Booking = lazy(() => import('./pages/Booking'))
+const Contact = lazy(() => import('./pages/Contact'))
+const Help = lazy(() => import('./pages/Help'))
+const About = lazy(() => import('./pages/About'))
+const NotFound = lazy(() => import('./pages/NotFound'))
+
+function PageFallback() {
+  return (
+    <div className="page-loading" role="status" aria-live="polite">
+      Carregando…
+    </div>
+  )
+}
 
 function App() {
   return (
     <AuthProvider>
       <LegalConsentProvider>
-      <div className="page-wrapper">
-        <SkipLink />
-        <LegalConsentBanner />
-        <LegalPolicyHost />
-        <Routes>
+        <div className="page-wrapper">
+          <ScrollToTop />
+          <SkipLink />
+          <LegalConsentBanner />
+          <LegalPolicyHost />
+          <Suspense fallback={<PageFallback />}>
+            <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/cadastro" element={<Register />} />
           <Route
@@ -68,6 +82,16 @@ function App() {
             }
           />
           <Route
+            path="/sobre"
+            element={
+              <>
+                <Header />
+                <About />
+                <Footer />
+              </>
+            }
+          />
+          <Route
             path="/"
             element={
               <>
@@ -87,8 +111,9 @@ function App() {
               </>
             }
           />
-        </Routes>
-      </div>
+            </Routes>
+          </Suspense>
+        </div>
       </LegalConsentProvider>
     </AuthProvider>
   )

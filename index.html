@@ -65,6 +65,17 @@
     <div id="root"></div>
     <script>
       (function () {
+        var path = (location.pathname || "/").replace(/\/index\.html$/i, "") || "/";
+        if (path === "/" || path === "") {
+          if (location.hash === "#cadastro") {
+            history.replaceState(null, "", path + location.search);
+          }
+          window.scrollTo(0, 0);
+        }
+      })();
+    </script>
+    <script>
+      (function () {
         var LOCAL_HOSTS = { "127.0.0.1": 1, localhost: 1, "::1": 1 };
         var SPA_ROUTES = [
           "/",
@@ -74,6 +85,7 @@
           "/reservas",
           "/contato",
           "/ajuda",
+          "/sobre",
         ];
         var VITE = "http://127.0.0.1:5173";
 

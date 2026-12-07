@@ -18,7 +18,7 @@ export interface SearchModeConfig {
 export const SEARCH_MODES: SearchModeConfig[] = [
   { id: 'flights', label: 'Voos', submitLabel: 'Buscar Voos', resultsPattern: /Voos Encontrados/i },
   { id: 'hotels', label: 'Hotéis', submitLabel: 'Buscar Hotéis', resultsPattern: /Hotéis Encontrados/i },
-  { id: 'rent', label: 'Rent', submitLabel: 'Buscar Veículos', resultsPattern: /Busca de Rent registrada/i },
+  { id: 'rent', label: 'Carros', submitLabel: 'Buscar Carros', resultsPattern: /Busca de Rent registrada/i },
   { id: 'tours', label: 'Passeios', submitLabel: 'Buscar Passeios', resultsPattern: /Busca de Passeios registrada/i },
   { id: 'bars', label: 'Bares', submitLabel: 'Buscar Bares', resultsPattern: /Busca de Bares registrada/i },
   {

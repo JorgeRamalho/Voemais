@@ -38,6 +38,42 @@ test.describe('Home Page', () => {
     await expect(page.getByRole('heading', { name: /Escolha seu Plano/i })).toBeVisible()
   })
 
+  test('home search box keeps stable control and panel height across tabs', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 })
+    await page.goto('/#busca')
+    const accept = page.getByRole('button', { name: 'Aceitar' })
+    if (await accept.isVisible()) await accept.click()
+
+    const tabs = [/Voos/i, /Hotéis/i, /Carros/i, /Passeios/i, /Bares/i, /Restaurantes/i]
+    const heights: { control: number; grid: number; footer: number }[] = []
+
+    for (const tab of tabs) {
+      await page.getByRole('tab', { name: tab }).click()
+      const metrics = await page.evaluate(() => {
+        const root = document.querySelector('#busca')
+        const grid = root?.querySelector('.search-box-grid')
+        const footer =
+          root?.querySelector('.flight-search-footer') ?? root?.querySelector('.search-box-actions')
+        const control = root?.querySelector('.form-input, .form-select, .passengers-select-trigger')
+        return {
+          control: control?.getBoundingClientRect().height ?? 0,
+          grid: grid?.getBoundingClientRect().height ?? 0,
+          footer: footer?.getBoundingClientRect().height ?? 0,
+        }
+      })
+      heights.push(metrics)
+    }
+
+    const controlHeights = heights.map((h) => h.control)
+    const gridHeights = heights.map((h) => h.grid)
+    const footerHeights = heights.map((h) => h.footer)
+    const spread = (values: number[]) => Math.max(...values) - Math.min(...values)
+
+    expect(spread(controlHeights)).toBeLessThanOrEqual(1)
+    expect(spread(gridHeights)).toBeLessThanOrEqual(2)
+    expect(spread(footerHeights)).toBeLessThanOrEqual(2)
+  })
+
   test('should load fale conosco page', async ({ page }) => {
     await page.goto('/contato')
     await expect(page).toHaveURL(/\/contato/)
@@ -117,6 +153,28 @@ test.describe('Correções da auditoria', () => {
     await page.getByLabel('E-mail para recuperação').fill('ana@email.com')
     await page.getByRole('button', { name: 'Enviar instruções' }).click()
     await expect(page.getByRole('status')).toContainText('ana@email.com')
+  })
+
+  test('destinos em destaque: foto do Rio coerente e CTA de hotel preenche destino', async ({ page }) => {
+    await page.goto('/#ofertas')
+    await expect(page.getByRole('heading', { name: 'Destinos em destaque', level: 2 })).toBeVisible()
+
+    const rioSpotImg = page.locator('#deals-row-spotlight img[alt*="Pão de Açúcar"]').first()
+    await expect(rioSpotImg).toBeVisible()
+    const src = await rioSpotImg.getAttribute('src')
+    expect(src).toMatch(/rio-spotlight\.jpg/)
+    const imgResp = await page.request.get(src!)
+    expect(imgResp.status()).toBe(200)
+
+    await page
+      .locator('.destination-offer-card')
+      .filter({ hasText: 'Porto Atlântico Recife' })
+      .getByRole('link', { name: /Ver hotel/i })
+      .click()
+
+    await expect(page.locator('#search')).toBeVisible()
+    await expect(page.getByRole('button', { name: /Buscar Hotéis/i })).toBeVisible()
+    await expect(page.locator('#hotel-destino')).toHaveValue('Recife')
   })
 
   test('home flight search keeps the criteria on reservas', async ({ page }) => {
