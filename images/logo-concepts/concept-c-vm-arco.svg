@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="c-arc" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0077FF"/>
+      <stop offset="100%" stop-color="#FF6B00"/>
+    </linearGradient>
+  </defs>
+  <!-- Open badge: arc flight path -->
+  <path d="M10 40 A22 22 0 0 1 54 40" fill="none" stroke="url(#c-arc)" stroke-width="4" stroke-linecap="round"/>
+  <!-- V -->
+  <path d="M20 44 L28 24 L32 34" fill="none" stroke="#00214D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 34 L36 24 L44 44" fill="none" stroke="#00214D" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- M nested in right side of V -->
+  <path d="M34 44 L34 30 L38 38 L42 30 L42 44" fill="none" stroke="#0077FF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Plane dot on arc -->
+  <circle cx="48" cy="26" r="3.5" fill="#FF6B00"/>
+  <path d="M46 26 L52 24 L52 28 Z" fill="#fff"/>
+</svg>

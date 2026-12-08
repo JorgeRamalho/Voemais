@@ -77,6 +77,12 @@
     <script>
       (function () {
         var LOCAL_HOSTS = { "127.0.0.1": 1, localhost: 1, "::1": 1 };
+        function isPrivateLan(host) {
+          return /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(host);
+        }
+        function isPublicTunnel(host) {
+          return /\.(trycloudflare\.com|loca\.lt)$/i.test(host) || /\.ngrok(-free)?\.(app|io)$/i.test(host);
+        }
         var SPA_ROUTES = [
           "/",
           "/login",
@@ -123,7 +129,13 @@
           );
         }
 
-        if (!isLocalHttp(host, location.protocol) || onVite || !port) return;
+        if (isPublicTunnel(host) || onVite) return;
+        if (!isLocalHttp(host, location.protocol) || !port) {
+          if (isPrivateLan(host) && port !== "5173" && port !== "4173") {
+            showLiveServerHelp();
+          }
+          return;
+        }
 
         function showLiveServerHelp() {
           var root = document.getElementById("root");
@@ -131,13 +143,13 @@
           root.innerHTML =
             '<main style="font-family:Poppins,system-ui,sans-serif;max-width:40rem;margin:2.5rem auto;padding:0 1.25rem;color:#00214D">' +
             '<h1 style="font-size:1.5rem;margin:0 0 1rem">Voe Mais</h1>' +
-            '<p style="line-height:1.6;margin:0 0 1rem">Abra um terminal na pasta do projeto e execute <strong>npm run dev</strong>. Depois clique em <strong>Go Live</strong> de novo ou acesse o link abaixo.</p>' +
-            '<pre style="background:#f4f6f8;padding:1rem;border-radius:8px;overflow:auto">npm run dev</pre>' +
+            '<p style="line-height:1.6;margin:0 0 1rem">O <strong>Go Live</strong> não serve o app React. Neste PC: <strong>npm run dev</strong>. No celular (mesma Wi‑Fi): <strong>http://IP-DO-PC:5173</strong>. De qualquer rede: <strong>npm run share</strong> e use o link <code>trycloudflare.com</code>.</p>' +
+            '<pre style="background:#f4f6f8;padding:1rem;border-radius:8px;overflow:auto">npm run dev\\nnpm run share</pre>' +
             '<p style="line-height:1.6;margin:0"><a href="' +
             VITE +
             '/">' +
             VITE +
-            "</a></p></main>";
+            "</a> (só neste computador)</p></main>";
         }
 
         var target = VITE + spaPath + location.search + location.hash;
@@ -155,13 +167,17 @@
       var LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1"]);
       var p = location.port;
       var h = location.hostname;
+      var onVitePort = p === "5173" || p === "4173";
+      var tunnel =
+        /\.(trycloudflare\.com|loca\.lt)$/i.test(h) ||
+        /\.ngrok(-free)?\.(app|io)$/i.test(h);
       var live =
         LOCAL_HOSTS.has(h) &&
         location.protocol.startsWith("http") &&
         p &&
-        p !== "5173" &&
-        p !== "4173";
-      if (!live) {
+        !onVitePort;
+      var privateLan = /^(192\.168\.|10\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h);
+      if (!live && (onVitePort || tunnel || !privateLan || LOCAL_HOSTS.has(h))) {
         await import("./src/main.tsx");
       }
     </script>

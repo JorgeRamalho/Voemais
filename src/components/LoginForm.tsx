@@ -159,7 +159,7 @@ function LoginForm() {
         {errors.senha && <span className="form-error">{errors.senha}</span>}
       </div>
 
-      <div className="form-group flex items-center justify-between">
+      <div className="form-group login-assist">
         <label className="form-checkbox">
           <input
             type="checkbox"
@@ -204,25 +204,27 @@ function LoginForm() {
           </div>
           <button
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn recover-submit-btn"
             disabled={recoverLoading}
             onClick={() => void handleRecover()}
           >
             {recoverLoading ? 'Enviando…' : 'Enviar instruções'}
           </button>
-          {recoverMsg && <p role="status" style={{ margin: '0.75rem 0 0' }}>{recoverMsg}</p>}
+          {recoverMsg && <p className="recover-msg" role="status">{recoverMsg}</p>}
         </div>
       )}
 
-      <button
-        type="submit"
-        className="btn btn-primary btn-full btn-lg"
-        disabled={loading}
-      >
-        {loading ? <span className="spinner" /> : 'Entrar'}
-      </button>
+      {!showRecover && (
+        <button
+          type="submit"
+          className="btn btn-primary btn-full btn-lg"
+          disabled={loading}
+        >
+          {loading ? <span className="spinner" /> : 'Entrar'}
+        </button>
+      )}
 
-      <div className="form-footer">
+      <div className={`form-footer${showRecover ? ' form-footer--recover' : ''}`}>
         Não tem uma conta? <Link to="/cadastro">Cadastre-se</Link>
       </div>
     </form>

@@ -9,9 +9,9 @@ function Register() {
   usePageTitle('Cadastro — Voe Mais')
 
   return (
-    <main className="auth-page" id="main-content" style={{ minHeight: '100vh', padding: '2rem 1rem' }}>
+    <main className="auth-page" id="main-content">
       <AuthBackHome />
-      <div className="auth-container" style={{ maxWidth: '560px' }}>
+      <div className="auth-container auth-container--wide">
         <div className="auth-header" id={CADASTRO_FORM_START_ID}>
           <Logo size="lg" />
           <h1>Criar sua Conta</h1>

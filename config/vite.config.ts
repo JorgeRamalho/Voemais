@@ -126,9 +126,11 @@ export default defineConfig(({ mode }) => {
   },
   base: './',
   server: {
-    host: '127.0.0.1',
+    host: true,
     port: 5173,
-    open: true,
+    strictPort: true,
+    open: '/',
+    allowedHosts: true,
   },
   preview: {
     port: 4173,

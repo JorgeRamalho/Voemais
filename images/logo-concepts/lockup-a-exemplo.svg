@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 80" width="320" height="80">
+  <defs>
+    <linearGradient id="la-sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00214D"/>
+      <stop offset="100%" stop-color="#0077FF"/>
+    </linearGradient>
+    <linearGradient id="la-bar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#FF6B00"/>
+      <stop offset="100%" stop-color="#FFA94D"/>
+    </linearGradient>
+  </defs>
+  <!-- Inline mini icon (concept A) -->
+  <g transform="translate(4 8) scale(1)">
+    <circle cx="32" cy="32" r="30" fill="url(#la-sky)"/>
+    <path d="M8 44 Q20 38 28 32" fill="none" stroke="#FF6B00" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    <g transform="translate(30 26) rotate(-22)">
+      <path d="M-14 4 L16 4 L18 2 L16 0 L-14 0 Z" fill="#fff"/>
+      <path d="M-2 0 L-10 -9 L-4 -9 L2 0 Z" fill="#fff"/>
+      <path d="M-2 4 L-10 13 L-4 13 L2 4 Z" fill="#fff" opacity="0.9"/>
+      <rect x="-6" y="1.2" width="10" height="1.6" rx="0.4" fill="#FF6B00"/>
+    </g>
+  </g>
+  <text x="88" y="42" font-family="Poppins, Segoe UI, sans-serif" font-size="28" font-weight="700" fill="#00214D">Voe</text>
+  <text x="148" y="42" font-family="Poppins, Segoe UI, sans-serif" font-size="28" font-weight="300" fill="#0077FF">Mais</text>
+  <text x="88" y="58" font-family="Inter, Segoe UI, sans-serif" font-size="9" font-weight="500" fill="#4A5568" letter-spacing="3">SUA JORNADA COMEÇA AQUI</text>
+  <rect x="88" y="62" width="36" height="2.5" rx="1.25" fill="url(#la-bar)"/>
+</svg>

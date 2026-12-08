@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="d-sky" x1="32" y1="0" x2="32" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0077FF"/>
+      <stop offset="100%" stop-color="#00214D"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#d-sky)"/>
+  <!-- V as wings + fuselage spine -->
+  <path d="M32 14 L14 36 L22 36 L32 26 L42 36 L50 36 Z" fill="#fff"/>
+  <rect x="29" y="26" width="6" height="18" rx="1" fill="#fff"/>
+  <path d="M29 34 L20 42 L24 44 L32 38 L40 44 L44 42 L35 34 Z" fill="#fff" opacity="0.92"/>
+  <!-- Accent -->
+  <circle cx="32" cy="48" r="3" fill="#FF6B00"/>
+</svg>

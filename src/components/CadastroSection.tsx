@@ -20,7 +20,7 @@ function CadastroSection() {
             </span>
             <h2 id="cadastro-heading">Cadastre-se na Voe Mais</h2>
             <p>
-              Preencha o formulário ao lado e comece sua jornada. Matrícula completa em poucos
+              Preencha o formulário e comece sua jornada. Matrícula completa em poucos
               passos — o mesmo fluxo da página de cadastro.
             </p>
             <ul className="quick-register-benefits">

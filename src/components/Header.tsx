@@ -67,17 +67,6 @@ function Header() {
         >
           <Logo showSlogan={false} size="xs" onDark />
 
-          <button
-            type="button"
-            className="menu-toggle"
-            onClick={toggleMenu}
-            aria-expanded={menuOpen}
-            aria-controls="primary-nav"
-            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
-          >
-            {menuOpen ? '✕' : '☰'}
-          </button>
-
           <nav
             id="primary-nav"
             className={`header-nav ${menuOpen ? 'open' : ''}`}
@@ -159,6 +148,17 @@ function Header() {
               </>
             )}
           </div>
+
+          <button
+            type="button"
+            className="menu-toggle"
+            onClick={toggleMenu}
+            aria-expanded={menuOpen}
+            aria-controls="primary-nav"
+            aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
         </div>
       </header>
     </>

@@ -144,7 +144,10 @@ function PromoBanner() {
             <li><strong>15 dias</strong> de Prata grátis</li>
           </ul>
           <p className="pass-promo-timer" aria-label="Tempo restante da oferta">
-            Oferta até o fim do mês · {pad(clock.days)}d {pad(clock.hours)}h {pad(clock.minutes)}m {pad(clock.seconds)}s
+            Oferta até o fim do mês ·{' '}
+            <span className="pass-promo-clock">
+              {pad(clock.days)}d {pad(clock.hours)}h {pad(clock.minutes)}m {pad(clock.seconds)}s
+            </span>
           </p>
           <Link to="/cadastro" className="btn btn-accent btn-lg">
             Retirar meu bilhete

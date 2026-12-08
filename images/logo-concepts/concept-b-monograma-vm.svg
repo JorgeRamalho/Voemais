@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <linearGradient id="b-bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00214D"/>
+      <stop offset="100%" stop-color="#0077FF"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="30" fill="url(#b-bg)"/>
+  <!-- Monogram VM: shared center, wing cap on V -->
+  <g fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <!-- V left leg -->
+    <path d="M18 46 L32 18"/>
+    <!-- V right leg + M center peak -->
+    <path d="M32 18 L46 46"/>
+    <!-- M outer legs -->
+    <path d="M46 46 L46 28"/>
+    <path d="M18 46 L18 28"/>
+    <!-- Wing flourish across V apex -->
+    <path d="M22 22 Q32 14 42 22" stroke-width="3.2"/>
+  </g>
+  <!-- Orange horizon dot -->
+  <circle cx="32" cy="50" r="2.8" fill="#FF6B00"/>
+</svg>

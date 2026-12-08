@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import Logo from './Logo'
 import LegalFooterLinks from './LegalFooterLinks'
@@ -17,9 +17,91 @@ const CONTACT_LABELS: Record<string, string> = {
   'footer-schedule': 'Atendimento',
 }
 
+function FooterAccordionChevron() {
+  return (
+    <span className="footer-accordion__chevron" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path
+          d="M7.5 5L12.5 10L7.5 15"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
+  )
+}
+
+interface FooterAccordionProps {
+  id: string
+  title: ReactNode
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+  className?: string
+  /** Bloco fixo (sem seta, sempre visível no mobile) — ex.: marca Voe Mais */
+  staticSection?: boolean
+}
+
+function FooterAccordion({
+  id,
+  title,
+  open,
+  onToggle,
+  children,
+  className = '',
+  staticSection = false,
+}: FooterAccordionProps) {
+  const panelId = `${id}-panel`
+  const headingId = `${id}-heading`
+  const isOpen = staticSection || open
+
+  return (
+    <section
+      className={`footer-accordion${isOpen ? ' footer-accordion--open' : ''}${
+        staticSection ? ' footer-accordion--static' : ''
+      }${className ? ` ${className}` : ''}`}
+    >
+      <h3 className="footer-accordion__heading" id={headingId}>
+        {staticSection ? (
+          <span className="footer-accordion__title footer-accordion__title--static">{title}</span>
+        ) : (
+          <button
+            type="button"
+            className="footer-accordion__trigger"
+            aria-expanded={isOpen}
+            aria-controls={panelId}
+            onClick={onToggle}
+          >
+            <span className="footer-accordion__title">{title}</span>
+            <FooterAccordionChevron />
+          </button>
+        )}
+      </h3>
+      <div
+        id={panelId}
+        role="region"
+        aria-labelledby={headingId}
+        className="footer-accordion__panel"
+      >
+        {children}
+      </div>
+    </section>
+  )
+}
+
 function Footer() {
+  const accordionBaseId = useId()
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({})
   const [newsletterEmail, setNewsletterEmail] = useState('')
   const [newsletterMsg, setNewsletterMsg] = useState('')
+
+  const toggleSection = (sectionId: string) => {
+    setOpenSections((prev) => ({ ...prev, [sectionId]: !prev[sectionId] }))
+  }
+
+  const isSectionOpen = (sectionId: string) => Boolean(openSections[sectionId])
 
   const handleNewsletter = (e: React.FormEvent) => {
     e.preventDefault()
@@ -39,20 +121,15 @@ function Footer() {
       </h2>
 
       <div className="container">
-        <nav className="footer-contact-bar" aria-label="Contato rápido">
-          <ul className="footer-contact-list">
-            {FOOTER_CONTACT_ITEMS.map((item) => (
-              <li key={item.id}>
-                <span className="footer-contact-label">{CONTACT_LABELS[item.id] ?? item.label}</span>
-                <FooterSiteLink link={item} className="footer-contact-link" />
-              </li>
-            ))}
-          </ul>
-        </nav>
-
         <div className="footer-grid">
-          <div className="footer-brand">
-            <Logo showSlogan={false} size="sm" onDark />
+          <FooterAccordion
+            id={`${accordionBaseId}-brand`}
+            title={<Logo showSlogan={false} size="sm" onDark />}
+            open
+            onToggle={() => {}}
+            staticSection
+            className="footer-brand"
+          >
             <p>
               {SITE_BRAND.description}{' '}
               <FooterSiteLink
@@ -123,17 +200,40 @@ function Footer() {
                 </p>
               ) : null}
             </form>
-          </div>
+          </FooterAccordion>
 
-          {Object.values(FOOTER_NAV_GROUPS).map((group) => (
-            <div className="footer-column" key={group.title}>
-              <h3>{group.title}</h3>
+          <FooterAccordion
+            id={`${accordionBaseId}-contact`}
+            title="Contato"
+            open={isSectionOpen('contact')}
+            onToggle={() => toggleSection('contact')}
+            className="footer-contact-bar"
+          >
+            <ul className="footer-contact-list">
+              {FOOTER_CONTACT_ITEMS.map((item) => (
+                <li key={item.id}>
+                  <span className="footer-contact-label">{CONTACT_LABELS[item.id] ?? item.label}</span>
+                  <FooterSiteLink link={item} className="footer-contact-link" />
+                </li>
+              ))}
+            </ul>
+          </FooterAccordion>
+
+          {Object.entries(FOOTER_NAV_GROUPS).map(([groupKey, group]) => (
+            <FooterAccordion
+              key={groupKey}
+              id={`${accordionBaseId}-${groupKey}`}
+              title={group.title}
+              open={isSectionOpen(groupKey)}
+              onToggle={() => toggleSection(groupKey)}
+              className="footer-column"
+            >
               <nav aria-label={group.title}>
                 {group.links.map((link) => (
                   <FooterSiteLink key={link.id} link={link} />
                 ))}
               </nav>
-            </div>
+            </FooterAccordion>
           ))}
         </div>
 

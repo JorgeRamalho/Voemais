@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, useLayoutEffect } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { FormErrors } from '../types'
 import Carousel from '../components/Carousel'
+import { useMediaQuery } from '../hooks/useMediaQuery'
 import PlanosSection from '../components/PlanosSection'
 import PromoBanner from '../components/PromoBanner'
 import CadastroSection from '../components/CadastroSection'
@@ -47,6 +48,7 @@ function Home() {
   const navigate = useNavigate()
   const location = useLocation()
   usePageTitle('Voe Mais — Sua jornada começa aqui')
+  const showHeroCarousel = useMediaQuery('(min-width: 769px)')
   const [mode, setMode] = useState<SearchMode>(() => searchModeFromSearch(location.search) ?? 'flights')
   const [syncedSearch, setSyncedSearch] = useState(location.search)
   const [searching, setSearching] = useState(false)
@@ -249,8 +251,11 @@ function Home() {
 
   return (
     <main className="main-content" id="main-content">
-      <section className="home-hero" aria-label="Busca com destinos em destaque">
-        <Carousel />
+      <section
+        className="home-hero"
+        aria-label={showHeroCarousel ? 'Busca com destinos em destaque' : 'Busca de viagem'}
+      >
+        {showHeroCarousel ? <Carousel /> : null}
 
         <div className="container search-box-overlap">
         <div className="search-box" id="busca">

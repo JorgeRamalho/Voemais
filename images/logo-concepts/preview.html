@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>VoeMais — Conceitos de logo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Poppins:wght@300;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #00214D;
+      --secondary: #0077FF;
+      --bg: #EFF6FF;
+      --surface: #fff;
+      --muted: #4A5568;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: Inter, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--primary);
+      padding: 2rem;
+    }
+    h1 { font-family: Poppins, sans-serif; font-weight: 700; margin: 0 0 0.25rem; }
+    .sub { color: var(--muted); margin-bottom: 2rem; max-width: 52rem; line-height: 1.5; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .card {
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 1.25rem;
+      box-shadow: 0 4px 12px rgba(0, 33, 77, 0.1);
+    }
+    .card h2 { font-family: Poppins, sans-serif; font-size: 1rem; margin: 0 0 0.5rem; }
+    .card p { font-size: 0.85rem; color: var(--muted); margin: 0 0 1rem; line-height: 1.45; }
+    .swatches {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 1.5rem 0;
+    }
+    .swatches span {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+    }
+    .dot { width: 20px; height: 20px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.08); }
+    .card--dark { background: var(--primary); color: #fff; }
+    .card--dark p { color: #cbd5e1; }
+    .sizes { display: flex; align-items: flex-end; gap: 1rem; margin-top: 0.5rem; }
+    .sizes img { display: block; image-rendering: auto; }
+    .row { margin-top: 2rem; }
+    .lockup { max-width: 100%; height: auto; }
+  </style>
+</head>
+<body>
+  <h1>VoeMais — conceitos de símbolo</h1>
+  <p class="sub">
+    Compare em tamanho real e em fundo claro/escuro. Leia o
+    <a href="BRIEF-IDENTIDADE.md">brief</a> para critérios e próximos passos.
+  </p>
+  <div class="swatches">
+    <span><i class="dot" style="background:#00214D"></i> #00214D</span>
+    <span><i class="dot" style="background:#0077FF"></i> #0077FF</span>
+    <span><i class="dot" style="background:#FF6B00"></i> #FF6B00</span>
+  </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>A — Decolagem (sua ideia refinada)</h2>
+      <p>Avião lateral subindo + contrail laranja. Forte para app e header.</p>
+      <div class="sizes">
+        <img src="concept-a-decolagem.svg" width="64" height="64" alt="A 64px" />
+        <img src="concept-a-decolagem.svg" width="32" height="32" alt="A 32px" />
+        <img src="concept-a-decolagem.svg" width="16" height="16" alt="A 16px" />
+      </div>
+    </div>
+    <div class="card">
+      <h2>B — Monograma VM</h2>
+      <p>V+M com arco de asa. Mais institucional e registrável.</p>
+      <div class="sizes">
+        <img src="concept-b-monograma-vm.svg" width="64" height="64" alt="B 64px" />
+        <img src="concept-b-monograma-vm.svg" width="32" height="32" alt="B 32px" />
+      </div>
+    </div>
+    <div class="card">
+      <h2>C — VM + arco de rota</h2>
+      <p>Trajetória sem círculo cheio; bom para assinatura e materiais amplos.</p>
+      <div class="sizes">
+        <img src="concept-c-vm-arco.svg" width="64" height="64" alt="C 64px" />
+        <img src="concept-c-vm-arco.svg" width="32" height="32" alt="C 32px" />
+      </div>
+    </div>
+    <div class="card">
+      <h2>D — V-asas</h2>
+      <p>O V vira avião estilizado; leitura rápida em favicon.</p>
+      <div class="sizes">
+        <img src="concept-d-v-asa.svg" width="64" height="64" alt="D 64px" />
+        <img src="concept-d-v-asa.svg" width="32" height="32" alt="D 32px" />
+      </div>
+    </div>
+    <div class="card card--dark">
+      <h2>A no header (fundo escuro)</h2>
+      <p>Mesmo ícone — contraste do branco sobre azul.</p>
+      <img src="concept-a-decolagem.svg" width="48" height="48" alt="A dark bg" />
+    </div>
+    <div class="card">
+      <h2>Ícone atual (referência)</h2>
+      <p>Vista de cima + ponto dourado.</p>
+      <img src="../logo-icon.svg" width="64" height="64" alt="Atual" />
+    </div>
+  </div>
+
+  <div class="row card">
+    <h2>Lockup exemplo (conceito A + wordmark)</h2>
+    <p>Alinhado ao componente <code>Logo.tsx</code> atual.</p>
+    <img class="lockup" src="lockup-a-exemplo.svg" width="320" alt="Lockup A" />
+  </div>
+</body>
+</html>
