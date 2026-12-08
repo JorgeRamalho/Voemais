@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import {
+  deleteUserById,
   findUserById,
   loginUser,
   registerGoogleUser,
@@ -128,6 +129,17 @@ export async function handleAuthRoute(
         return true
       }
       sendJson(res, 200, { user: toPublicUser(session.row), token: session.token })
+      return true
+    }
+
+    if (pathname === '/api/auth/account' && req.method === 'DELETE') {
+      const session = await requireUser(req)
+      if (!session) {
+        jsonError(res, 401, 'Não autenticado', 'UNAUTHORIZED')
+        return true
+      }
+      await deleteUserById(session.row.id)
+      sendJson(res, 200, { ok: true })
       return true
     }
 

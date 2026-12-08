@@ -220,3 +220,24 @@ export async function updateUserProfile(
 export function toPublicUser(row: StoredUserRow) {
   return rowToUser(row)
 }
+
+async function deleteUserPg(id: string): Promise<boolean> {
+  const sql = getSql()
+  const rows = (await sql`DELETE FROM users WHERE id = ${id} RETURNING id`) as { id: string }[]
+  return rows.length > 0
+}
+
+function deleteUserMemory(id: string): boolean {
+  for (const [email, row] of memoryAccounts.entries()) {
+    if (row.id === id) {
+      memoryAccounts.delete(email)
+      return true
+    }
+  }
+  return false
+}
+
+export async function deleteUserById(id: string): Promise<void> {
+  const ok = hasDatabaseUrl() ? await deleteUserPg(id) : deleteUserMemory(id)
+  if (!ok) throw new Error('Conta não encontrada')
+}

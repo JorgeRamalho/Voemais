@@ -48,4 +48,8 @@ Os dados de cadastro (login, registro, painel e Google) são persistidos em **Po
 | POST | `/api/auth/google` | Conta Google |
 | GET | `/api/auth/me` | Validar sessão |
 | PUT | `/api/auth/profile` | Atualizar painel |
-| POST | `/api/db/migrate` | Criar tabela `users` |
+| DELETE | `/api/auth/account` | Excluir conta (sessão obrigatória) |
+| POST | `/api/flights/search` | Busca de voos |
+| POST | `/api/hotels/search` | Busca de hotéis |
+| POST | `/api/contact` | Mensagem de contato (gravada no banco) |
+| POST | `/api/db/migrate` | Criar tabelas `users` e `contact_messages` |

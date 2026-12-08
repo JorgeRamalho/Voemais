@@ -4,6 +4,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { handleAuthRoute } from '../api/_lib/auth-handlers'
+import { handleBookingRoute } from '../api/_lib/booking-handlers'
 import { hasDatabaseUrl, runMigrations } from '../api/_lib/db'
 import { corsPreflight, jsonError, sendJson } from '../api/_lib/http'
 
@@ -21,18 +22,25 @@ function mergeBuildEnv(mode: string): Record<string, string> {
   return { ...loadEnv(mode, projectRoot, ''), ...fromProcess }
 }
 
-async function handleDevAuth(
+async function handleDevApi(
   req: IncomingMessage,
   res: ServerResponse,
   next: (err?: unknown) => void,
 ) {
   const pathname = (req.url ?? '').split('?')[0] ?? ''
-  if (!pathname.startsWith('/api/auth/')) {
+  const isAuth = pathname.startsWith('/api/auth/')
+  const isBooking =
+    pathname === '/api/flights/search' ||
+    pathname === '/api/hotels/search' ||
+    pathname === '/api/contact'
+  if (!isAuth && !isBooking) {
     next()
     return
   }
   try {
-    const handled = await handleAuthRoute(req, res, pathname)
+    let handled = false
+    if (isAuth) handled = await handleAuthRoute(req, res, pathname)
+    if (!handled && isBooking) handled = await handleBookingRoute(req, res, pathname)
     if (!handled) next()
   } catch (error) {
     next(error)
@@ -73,7 +81,7 @@ function mockApiPlugin(): Plugin {
     configureServer(server) {
       const googleClientId = readGoogleClientIdFromEnv(mergeBuildEnv(server.config.mode))
 
-      server.middlewares.use(handleDevAuth)
+      server.middlewares.use(handleDevApi)
       server.middlewares.use(handleDevMigrate)
 
       server.middlewares.use('/api/runtime-config', (req, res) => {
@@ -98,15 +106,6 @@ function mockApiPlugin(): Plugin {
         }
         res.setHeader('Content-Type', 'application/json')
         res.end(JSON.stringify({ status: 'ok', service: 'voemais-api' }))
-      })
-      server.middlewares.use('/api/flights/search', (req, res) => {
-        if (req.method !== 'POST') {
-          res.statusCode = 405
-          res.end()
-          return
-        }
-        res.setHeader('Content-Type', 'application/json')
-        res.end(JSON.stringify({ results: [], total: 0 }))
       })
     },
   }

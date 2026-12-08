@@ -11,6 +11,7 @@ export interface AuthContextValue {
   register: (data: RegisterData) => Promise<void>
   registerWithGoogle: (profile: GoogleSignupProfile) => Promise<void>
   updateProfile: (payload: ProfileEditPayload) => Promise<void>
+  deleteAccount: () => Promise<void>
   logout: () => void
   setUser: (user: User) => void
 }

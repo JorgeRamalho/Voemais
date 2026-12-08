@@ -50,6 +50,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(session.user)
   }, [])
 
+  const deleteAccount = useCallback(async () => {
+    await authService.deleteAccount()
+    setUser(null)
+  }, [])
+
   const logout = useCallback(() => {
     authService.logout()
     setUser(null)
@@ -65,6 +70,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         register,
         registerWithGoogle,
         updateProfile,
+        deleteAccount,
         logout,
         setUser,
       }}

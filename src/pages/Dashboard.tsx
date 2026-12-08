@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import CadastroEditModal from '../components/CadastroEditModal'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 import {
   CADASTRO_FIELD_GROUPS,
@@ -45,12 +45,17 @@ function FormBoardEmoji({
 
 function Dashboard() {
   usePageTitle('Painel de cadastro — Voe Mais')
-  const { user } = useAuth()
+  const navigate = useNavigate()
+  const { user, deleteAccount } = useAuth()
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<GroupFilter>('all')
   const [sort, setSort] = useState<CadastroFieldSort>('priority')
   const [copied, setCopied] = useState('')
   const [editOpen, setEditOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
+  const [deleteConfirm, setDeleteConfirm] = useState('')
+  const [deleteError, setDeleteError] = useState('')
+  const [deleting, setDeleting] = useState(false)
 
   const completeness = useMemo(
     () => (user ? getCadastroCompleteness(user) : { filled: 0, total: 0, percent: 0 }),
@@ -477,6 +482,96 @@ function Dashboard() {
                   </tbody>
                 ))}
               </table>
+            </div>
+          )}
+        </section>
+
+        <section className="form-board-danger" aria-labelledby="form-board-delete-title">
+          <div className="form-board-section-head">
+            <h3 id="form-board-delete-title">
+              <FormBoardEmoji emoji="🧪" className="form-board-emoji--heading" />
+              Zona de testes
+            </h3>
+            <p>
+              Remove permanentemente sua conta e todos os dados do cadastro no servidor. Esta ação não
+              pode ser desfeita.
+            </p>
+          </div>
+          {!deleteOpen ? (
+            <button
+              type="button"
+              className="btn btn-danger btn-sm"
+              onClick={() => {
+                setDeleteOpen(true)
+                setDeleteError('')
+                setDeleteConfirm('')
+              }}
+            >
+              Excluir minha conta
+            </button>
+          ) : (
+            <div className="form-board-danger-panel" role="group" aria-labelledby="form-board-delete-title">
+              <p className="form-board-danger-hint">
+                Para confirmar, digite <strong>EXCLUIR</strong> (em maiúsculas) e clique em apagar.
+              </p>
+              <label className="form-board-danger-field">
+                <span className="visually-hidden">Confirmação de exclusão</span>
+                <input
+                  type="text"
+                  className="form-input"
+                  value={deleteConfirm}
+                  onChange={(event) => setDeleteConfirm(event.target.value)}
+                  placeholder="EXCLUIR"
+                  autoComplete="off"
+                  disabled={deleting}
+                />
+              </label>
+              {deleteError ? (
+                <p className="form-board-danger-error" role="alert">
+                  {deleteError}
+                </p>
+              ) : null}
+              <div className="form-board-danger-actions">
+                <button
+                  type="button"
+                  className="btn btn-danger"
+                  disabled={deleting}
+                  onClick={() => {
+                    void (async () => {
+                      if (deleteConfirm.trim() !== 'EXCLUIR') {
+                        setDeleteError('Digite EXCLUIR para confirmar.')
+                        return
+                      }
+                      setDeleting(true)
+                      setDeleteError('')
+                      try {
+                        await deleteAccount()
+                        navigate('/', { replace: true })
+                      } catch (error) {
+                        setDeleteError(
+                          error instanceof Error ? error.message : 'Não foi possível excluir a conta.',
+                        )
+                      } finally {
+                        setDeleting(false)
+                      }
+                    })()
+                  }}
+                >
+                  {deleting ? 'Excluindo…' : 'Apagar conta permanentemente'}
+                </button>
+                <button
+                  type="button"
+                  className="btn btn-secondary"
+                  disabled={deleting}
+                  onClick={() => {
+                    setDeleteOpen(false)
+                    setDeleteConfirm('')
+                    setDeleteError('')
+                  }}
+                >
+                  Cancelar
+                </button>
+              </div>
             </div>
           )}
         </section>

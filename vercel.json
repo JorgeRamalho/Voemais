@@ -7,6 +7,15 @@
     },
     "api/db/*.ts": {
       "includeFiles": "api/_lib/**"
+    },
+    "api/flights/*.ts": {
+      "includeFiles": "api/_lib/**"
+    },
+    "api/hotels/*.ts": {
+      "includeFiles": "api/_lib/**"
+    },
+    "api/contact.ts": {
+      "includeFiles": "api/_lib/**"
     }
   },
   "rewrites": [

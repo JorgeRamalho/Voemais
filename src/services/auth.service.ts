@@ -98,4 +98,9 @@ export const authService = {
   isAuthenticated(): boolean {
     return this.getSession() !== null
   },
+
+  async deleteAccount(): Promise<void> {
+    await api.delete<{ ok: boolean }>('/auth/account')
+    this.logout()
+  },
 }

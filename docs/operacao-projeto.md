@@ -24,10 +24,16 @@ Este documento registra o estado operacional e próximos passos técnicos do por
 | Google OAuth | `GOOGLE_CLIENT_ID` + `/api/runtime-config` |
 | Painel | `/dashboard` após sessão válida |
 
+## Backend ativo
+
+- Busca de voos e hotéis: `/api/flights/search`, `/api/hotels/search`
+- Contato: `/api/contact` → tabela `contact_messages`
+- Exclusão de conta (testes): painel `/dashboard` → zona no rodapé; API `DELETE /api/auth/account`
+
 ## Próximas frentes sugeridas
 
-1. Reservas com backend real (hoje busca de voos é mock).
-2. Recuperação de senha por e-mail (integração messaging na Vercel).
+1. Recuperação de senha por e-mail (integração messaging na Vercel).
+2. Reservas confirmadas e histórico no banco (além da busca).
 3. Painel admin / exportação LGPD.
 4. Sincronizar domínio `voemais.com.br` com o projeto Vercel, se desejado.
 
