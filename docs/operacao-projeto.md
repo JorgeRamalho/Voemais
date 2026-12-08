@@ -35,14 +35,24 @@ Este documento registra o estado operacional e próximos passos técnicos do por
 
 ### E-mail (Resend)
 
-Para envio real em produção, aceite os termos e instale a integração Resend no projeto Vercel (Marketplace). Variáveis: `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` (já definida como `https://voemais.vercel.app`).
+Fluxo de código já está em produção (`/api/auth/forgot-password` + `/redefinir-senha`). Falta só o provedor:
+
+1. Abra e aceite os termos: [Aceitar Resend no Marketplace](https://vercel.com/jorge-r-barbosa-s-projects/~/integrations/accept-terms/resend?source=cli)
+2. No projeto, instale: `npx vercel install resend --name voemais-email -e production -e preview`
+3. Confirme variáveis: `RESEND_API_KEY` (criada pela integração ou em [resend.com](https://resend.com)), `EMAIL_FROM` (ex.: `Voe Mais <contato@voemais.com.br>` com domínio verificado), `APP_URL` = `https://voemais.vercel.app`
+4. Teste em `/login` → “Esqueceu a senha?” com um e-mail já cadastrado.
+
+**Sandbox Resend:** com `onboarding@resend.dev` só envia para o e-mail da conta Resend.
+
+### SPA e API
+
+O `vercel.json` usa rewrite para a SPA **sem** capturar `/api/*` (`(?!api/)`), para as Serverless Functions responderem em vez do `index.html`.
 
 ## Próximas frentes sugeridas
 
-1. Recuperação de senha por e-mail (integração messaging na Vercel).
-2. Reservas confirmadas e histórico no banco (além da busca).
-3. Painel admin / exportação LGPD.
-4. Sincronizar domínio `voemais.com.br` com o projeto Vercel, se desejado.
+1. Finalizar Resend (passos acima).
+2. Painel admin / exportação LGPD.
+3. Sincronizar domínio `voemais.com.br` com o projeto Vercel, se desejado.
 
 ## Contatos de referência no site
 
