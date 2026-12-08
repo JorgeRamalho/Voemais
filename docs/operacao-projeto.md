@@ -26,9 +26,16 @@ Este documento registra o estado operacional e próximos passos técnicos do por
 
 ## Backend ativo
 
+- **API única** (`api/[...path].ts`) por limite do plano Hobby (12 functions).
 - Busca de voos e hotéis: `/api/flights/search`, `/api/hotels/search`
+- **Reservas:** `POST/GET /api/reservations` → tabela `reservations` (exige login ao reservar em `/reservas`)
 - Contato: `/api/contact` → tabela `contact_messages`
+- **Senha:** `POST /api/auth/forgot-password` + página `/redefinir-senha?token=…`
 - Exclusão de conta (testes): painel `/dashboard` → zona no rodapé; API `DELETE /api/auth/account`
+
+### E-mail (Resend)
+
+Para envio real em produção, aceite os termos e instale a integração Resend no projeto Vercel (Marketplace). Variáveis: `RESEND_API_KEY`, `EMAIL_FROM`, `APP_URL` (já definida como `https://voemais.vercel.app`).
 
 ## Próximas frentes sugeridas
 
