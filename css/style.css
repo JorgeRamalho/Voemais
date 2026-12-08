@@ -1498,6 +1498,186 @@
   color: var(--color-text);
 }
 
+/* Cadastro — Google só preenche nome e e-mail */
+.google-signup {
+  margin-bottom: var(--space-6);
+}
+
+.google-signup-title,
+.google-signup-lead,
+.google-signup-status {
+  margin-bottom: 0;
+}
+
+.google-signup-title {
+  margin-top: 0;
+  text-align: center;
+  font-family: var(--font-primary);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.google-signup-lead {
+  margin-top: var(--space-2);
+  margin-bottom: var(--space-4);
+  text-align: center;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-light);
+}
+
+.google-signup-host {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+}
+
+.google-signup-host:empty {
+  align-items: center;
+  border: 1px solid #747775;
+  border-radius: 4px;
+  background: #fff;
+}
+
+.google-signup-host:empty::before {
+  content: 'Carregando o Google…';
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.google-signup-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  box-sizing: border-box;
+  border: 1px solid #747775;
+  border-radius: 4px;
+  background: #fff;
+  color: #1f1f1f;
+  font-family: var(--font-secondary);
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.google-signup-button:hover:not(:disabled) {
+  background: #f8f9fa;
+  box-shadow: 0 1px 2px rgb(60 64 67 / 15%);
+}
+
+.google-signup-button:disabled {
+  cursor: progress;
+  opacity: 0.8;
+}
+
+.google-signup-button:focus-visible {
+  outline: 2px solid var(--color-secondary);
+  outline-offset: 2px;
+}
+
+.google-signup-mark {
+  flex-shrink: 0;
+  display: block;
+}
+
+.google-signup-status {
+  margin-top: 0;
+  min-height: 0;
+  text-align: center;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  color: var(--color-text-light);
+}
+
+.google-signup-status:not(:empty) {
+  margin-top: var(--space-3);
+}
+
+.google-signup-status.is-ok {
+  color: var(--color-success);
+}
+
+.google-signup-status.is-muted {
+  color: var(--color-text-light);
+}
+
+.google-signup-status.is-error {
+  color: var(--color-error);
+}
+
+.google-signup-setup {
+  margin-top: var(--space-4);
+  padding: var(--space-4);
+  text-align: left;
+  border: 1px solid var(--color-border-light);
+  border-radius: var(--radius-md);
+  background: #f8fafc;
+}
+
+.google-signup-setup-lead,
+.google-signup-setup-hint {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-text-light);
+}
+
+.google-signup-setup-hint code {
+  font-size: 0.92em;
+  color: var(--color-primary);
+}
+
+.google-signup-setup .form-label {
+  margin-bottom: var(--space-2);
+}
+
+.google-signup-setup .btn {
+  margin-top: var(--space-3);
+}
+
+.auth-form-banner--ok {
+  color: var(--color-success);
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+}
+
+.auth-form-banner--muted {
+  color: var(--color-text-light);
+  background: #f8fafc;
+}
+
+.auth-form-banner--error {
+  color: var(--color-error);
+}
+
+.google-signup-or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-5);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: 0.04em;
+}
+
+.google-signup-or::before,
+.google-signup-or::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
 /* ============================================
    15. Booking / Search Widget
    ============================================ */

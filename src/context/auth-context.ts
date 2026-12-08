@@ -1,4 +1,5 @@
 import { createContext } from 'react'
+import type { GoogleSignupProfile } from '../lib/googleSignup'
 import type { User, RegisterData } from '../types'
 
 export interface AuthContextValue {
@@ -6,8 +7,8 @@ export interface AuthContextValue {
   isAuthenticated: boolean
   isLoading: boolean
   login: (email: string, senha: string, remember: boolean) => Promise<void>
-  loginWithGoogle: (credential: string, remember?: boolean) => Promise<void>
   register: (data: RegisterData) => Promise<void>
+  registerWithGoogle: (profile: GoogleSignupProfile) => Promise<void>
   logout: () => void
   setUser: (user: User) => void
 }

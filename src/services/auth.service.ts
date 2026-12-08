@@ -1,4 +1,4 @@
-import { decodeGoogleCredential, namesFromGooglePayload } from '../lib/googleAuth'
+import type { GoogleSignupProfile } from '../lib/googleSignup'
 import type { LoginData, RegisterData, User } from '../types'
 
 const AUTH_KEY = 'voemais_auth'
@@ -40,41 +40,6 @@ function delay(ms: number) {
   return new Promise((r) => setTimeout(r, ms))
 }
 
-function buildGoogleUser(payload: ReturnType<typeof decodeGoogleCredential>): User {
-  const { nome, sobrenome } = namesFromGooglePayload(payload)
-  const email = payload.email?.trim()
-  if (!email) throw new Error('E-mail não disponível na conta Google')
-  const idSuffix =
-    payload.sub.replace(/\W/g, '').slice(-8).toUpperCase() || Date.now().toString(36).toUpperCase()
-  return {
-    ...mockUser,
-    id: `google-${payload.sub}`,
-    matricula: `VM-G-${idSuffix}`,
-    nome,
-    sobrenome,
-    email,
-    cpf: '',
-    telefone: '',
-    dataNascimento: '',
-    genero: '',
-    endereco: {
-      cep: '',
-      logradouro: '',
-      numero: '',
-      complemento: '',
-      bairro: '',
-      cidade: '',
-      estado: '',
-    },
-    tipoSanguineo: '',
-    emergenciaContato: '',
-    emergenciaTelefone: '',
-    dataCadastro: new Date().toLocaleDateString('pt-BR'),
-    plano: 'basico',
-    status: 'pending',
-  }
-}
-
 export const authService = {
   async login(data: LoginData): Promise<AuthSession> {
     await delay(800)
@@ -92,17 +57,6 @@ export const authService = {
     return session
   },
 
-  async loginWithGoogle(credential: string, remember = true): Promise<AuthSession> {
-    await delay(500)
-    const payload = decodeGoogleCredential(credential)
-    const session: AuthSession = {
-      user: buildGoogleUser(payload),
-      token: `google-${payload.sub}`,
-    }
-    this.saveSession(session, remember)
-    return session
-  },
-
   async register(data: RegisterData): Promise<AuthSession> {
     await delay(1200)
     const session: AuthSession = {
@@ -116,6 +70,44 @@ export const authService = {
         plano: data.plano,
       },
       token: `token-${Date.now()}`,
+    }
+    this.saveSession(session, true)
+    return session
+  },
+
+  async registerWithGoogle(profile: GoogleSignupProfile): Promise<AuthSession> {
+    await delay(700)
+    if (!profile.email) throw new Error('Conta Google sem e-mail')
+    const suffix = (profile.sub || String(Date.now())).replace(/\W/g, '').slice(-8)
+    const matricula = `VM-G-${suffix}`
+    const session: AuthSession = {
+      user: {
+        id: matricula,
+        matricula,
+        nome: profile.nome || profile.email.split('@')[0],
+        sobrenome: profile.sobrenome,
+        email: profile.email,
+        telefone: '',
+        cpf: '',
+        dataNascimento: '',
+        genero: '',
+        endereco: {
+          cep: '',
+          logradouro: '',
+          numero: '',
+          complemento: '',
+          bairro: '',
+          cidade: '',
+          estado: '',
+        },
+        tipoSanguineo: '',
+        emergenciaContato: '',
+        emergenciaTelefone: '',
+        dataCadastro: new Date().toLocaleDateString('pt-BR'),
+        plano: 'basico',
+        status: 'active',
+      },
+      token: `google-${Date.now()}`,
     }
     this.saveSession(session, true)
     return session

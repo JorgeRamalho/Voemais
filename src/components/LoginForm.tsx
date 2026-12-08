@@ -3,8 +3,6 @@ import { Link, useNavigate, useLocation } from 'react-router-dom'
 import type { LoginData, FormErrors } from '../types'
 import { useAuth } from '../context/useAuth'
 import { isValidEmail } from '../utils/validation'
-import AuthGoogleSection from './AuthGoogleSection'
-
 function LoginForm() {
   const navigate = useNavigate()
   const location = useLocation()
@@ -80,8 +78,6 @@ function LoginForm() {
 
   return (
     <form onSubmit={handleSubmit} noValidate>
-      <AuthGoogleSection intent="signin" onError={(message) => setErrors({ form: message })} />
-
       {errors.form && (
         <span className="form-error auth-form-banner" role="alert">{errors.form}</span>
       )}

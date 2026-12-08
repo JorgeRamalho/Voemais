@@ -55,7 +55,7 @@ function Dashboard() {
                   color: 'white', fontSize: '1.5rem', fontWeight: 700,
                   flexShrink: 0,
                 }}>
-                  {user.nome[0]}{user.sobrenome[0]}
+                  {(user.nome[0] ?? '').toUpperCase()}{(user.sobrenome[0] ?? '').toUpperCase()}
                 </div>
                 <div>
                   <h3 style={{ marginBottom: '0.25rem' }}>{user.nome} {user.sobrenome}</h3>
@@ -63,7 +63,7 @@ function Dashboard() {
                     Matrícula: <strong>{user.matricula}</strong> &nbsp;|&nbsp; Plano: <strong>{getPlanoNome(user.plano)}</strong>
                   </p>
                   <p style={{ margin: '0.25rem 0 0', fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
-                    {user.email} &nbsp;|&nbsp; {user.telefone}
+                    {user.email}{user.telefone ? ` | ${user.telefone}` : ''}
                   </p>
                 </div>
               </div>

@@ -1,25 +1,25 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useGoogleSignupReturn } from '../hooks/useGoogleSignupReturn'
+import GoogleSignupFill from './GoogleSignupFill'
 import { openLegalPolicy } from '../lib/openLegalPolicy'
+import type { GoogleSignupProfile } from '../lib/googleSignup'
 import type { RegisterData, FormErrors } from '../types'
 import { useAuth } from '../context/useAuth'
 import { planosDisponiveis } from '../data/planos'
+import { fetchAddressByCep } from '../services/cep.service'
 import { isValidCPF } from '../utils/validation'
-import AuthGoogleSection from './AuthGoogleSection'
-
 const estados = [
   'AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO',
   'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI',
   'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO',
 ]
 
-const tiposSanguineos = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
-
 const generos = ['Masculino', 'Feminino', 'Não binário', 'Prefiro não informar']
 
 function RegisterForm() {
   const navigate = useNavigate()
-  const { register } = useAuth()
+  const { register, registerWithGoogle } = useAuth()
   const [step, setStep] = useState(1)
   const [formData, setFormData] = useState<RegisterData>({
     nome: '', sobrenome: '', email: '', telefone: '',
@@ -31,6 +31,8 @@ function RegisterForm() {
   })
   const [errors, setErrors] = useState<FormErrors>({})
   const [loading, setLoading] = useState(false)
+  const [cepLoading, setCepLoading] = useState(false)
+  const numeroRef = useRef<HTMLInputElement>(null)
 
   const maskCPF = (value: string) => {
     const digits = value.replace(/\D/g, '').slice(0, 11)
@@ -59,7 +61,7 @@ function RegisterForm() {
 
     let formattedValue: string = value
     if (name === 'cpf') formattedValue = maskCPF(value)
-    else if (name === 'telefone' || name === 'emergenciaTelefone') formattedValue = maskTelefone(value)
+    else if (name === 'telefone') formattedValue = maskTelefone(value)
     else if (name === 'cep') formattedValue = maskCEP(value)
 
     setFormData((prev) => ({
@@ -68,6 +70,67 @@ function RegisterForm() {
     }))
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }))
   }
+
+  useEffect(() => {
+    const digits = formData.cep.replace(/\D/g, '')
+    if (digits.length !== 8) {
+      setCepLoading(false)
+      return
+    }
+
+    const controller = new AbortController()
+    setCepLoading(true)
+
+    fetchAddressByCep(digits, controller.signal)
+      .then((address) => {
+        if (!address) {
+          setErrors((prev) => ({
+            ...prev,
+            cep: 'CEP não encontrado',
+            logradouro: '',
+            bairro: '',
+            cidade: '',
+            estado: '',
+          }))
+          setFormData((prev) => ({
+            ...prev,
+            logradouro: '',
+            bairro: '',
+            cidade: '',
+            estado: '',
+          }))
+          return
+        }
+
+        setFormData((prev) => ({
+          ...prev,
+          logradouro: address.logradouro,
+          bairro: address.bairro,
+          cidade: address.cidade,
+          estado: address.estado,
+          complemento: address.complemento || prev.complemento,
+        }))
+        setErrors((prev) => {
+          const next = { ...prev }
+          delete next.cep
+          delete next.logradouro
+          delete next.bairro
+          delete next.cidade
+          delete next.estado
+          return next
+        })
+        numeroRef.current?.focus()
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return
+        setErrors((prev) => ({ ...prev, cep: 'Não foi possível consultar o CEP. Tente de novo.' }))
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setCepLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [formData.cep])
 
   const validateStep1 = (): boolean => {
     const newErrors: FormErrors = {}
@@ -96,9 +159,6 @@ function RegisterForm() {
     if (!formData.bairro) newErrors.bairro = 'Bairro é obrigatório'
     if (!formData.cidade) newErrors.cidade = 'Cidade é obrigatória'
     if (!formData.estado) newErrors.estado = 'Estado é obrigatório'
-    if (!formData.tipoSanguineo) newErrors.tipoSanguineo = 'Campo obrigatório'
-    if (!formData.emergenciaContato) newErrors.emergenciaContato = 'Nome do contato é obrigatório'
-    if (!formData.emergenciaTelefone) newErrors.emergenciaTelefone = 'Telefone de emergência é obrigatório'
     setErrors(newErrors)
     return Object.keys(newErrors).length === 0
   }
@@ -145,19 +205,28 @@ function RegisterForm() {
 
   const pwStrength = getPasswordStrength(formData.senha)
 
+  const handleGoogleSignup = useCallback(async (profile: GoogleSignupProfile) => {
+    await registerWithGoogle(profile)
+    navigate('/dashboard')
+  }, [navigate, registerWithGoogle])
+
+  const googleReturn = useGoogleSignupReturn(handleGoogleSignup)
+
   return (
     <form onSubmit={handleSubmit} noValidate>
-      {step === 1 && (
-        <>
-          <AuthGoogleSection
-            intent="signup"
-            onError={(message) => setErrors({ form: message })}
-          />
-          {errors.form && (
-            <span className="form-error auth-form-banner" role="alert">{errors.form}</span>
-          )}
-        </>
+      {googleReturn.message && (
+        <span
+          className={`form-error auth-form-banner auth-form-banner--${googleReturn.tone}`}
+          role={googleReturn.tone === 'error' ? 'alert' : 'status'}
+        >
+          {googleReturn.message}
+        </span>
       )}
+      {errors.form && (
+        <span className="form-error auth-form-banner" role="alert">{errors.form}</span>
+      )}
+
+      <GoogleSignupFill onSignedIn={handleGoogleSignup} />
 
       {/* Step indicator */}
       <div className="register-form-steps">
@@ -272,14 +341,53 @@ function RegisterForm() {
           <div className="form-row">
             <div className="form-group">
               <label className="form-label" htmlFor="cep">CEP *</label>
-              <input type="text" id="cep" name="cep" className={`form-input ${errors.cep ? 'error' : ''}`}
-                placeholder="00000-000" value={formData.cep} onChange={handleChange} />
+              <div style={{ position: 'relative' }}>
+                <input
+                  type="text"
+                  id="cep"
+                  name="cep"
+                  className={`form-input ${errors.cep ? 'error' : ''}`}
+                  placeholder="00000-000"
+                  value={formData.cep}
+                  onChange={handleChange}
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  aria-busy={cepLoading}
+                  aria-describedby={cepLoading ? 'cep-busy-hint' : undefined}
+                  style={cepLoading ? { paddingRight: '2.75rem' } : undefined}
+                />
+                {cepLoading && (
+                  <>
+                    <span
+                      className="spinner"
+                      aria-hidden="true"
+                      style={{
+                        position: 'absolute',
+                        right: '0.85rem',
+                        top: '50%',
+                        transform: 'translateY(-50%)',
+                      }}
+                    />
+                    <span id="cep-busy-hint" className="visually-hidden">
+                      Consultando endereço pelo CEP
+                    </span>
+                  </>
+                )}
+              </div>
               {errors.cep && <span className="form-error">{errors.cep}</span>}
             </div>
             <div className="form-group">
               <label className="form-label" htmlFor="numero">Número *</label>
-              <input type="text" id="numero" name="numero" className={`form-input ${errors.numero ? 'error' : ''}`}
-                placeholder="Nº" value={formData.numero} onChange={handleChange} />
+              <input
+                ref={numeroRef}
+                type="text"
+                id="numero"
+                name="numero"
+                className={`form-input ${errors.numero ? 'error' : ''}`}
+                placeholder="Nº"
+                value={formData.numero}
+                onChange={handleChange}
+              />
               {errors.numero && <span className="form-error">{errors.numero}</span>}
             </div>
           </div>
@@ -320,35 +428,6 @@ function RegisterForm() {
               {estados.map((uf) => <option key={uf} value={uf}>{uf}</option>)}
             </select>
             {errors.estado && <span className="form-error">{errors.estado}</span>}
-          </div>
-
-          <div className="form-divider">Informações de Emergência</div>
-
-          <div className="form-row">
-            <div className="form-group">
-              <label className="form-label" htmlFor="tipoSanguineo">Tipo Sanguíneo *</label>
-              <select id="tipoSanguineo" name="tipoSanguineo" className={`form-select ${errors.tipoSanguineo ? 'error' : ''}`}
-                value={formData.tipoSanguineo} onChange={handleChange}>
-                <option value="">Selecione...</option>
-                {tiposSanguineos.map((t) => <option key={t} value={t}>{t}</option>)}
-              </select>
-              {errors.tipoSanguineo && <span className="form-error">{errors.tipoSanguineo}</span>}
-            </div>
-            <div className="form-group">
-              <label className="form-label" htmlFor="emergenciaContato">Contato de Emergência *</label>
-              <input type="text" id="emergenciaContato" name="emergenciaContato"
-                className={`form-input ${errors.emergenciaContato ? 'error' : ''}`}
-                placeholder="Nome completo" value={formData.emergenciaContato} onChange={handleChange} />
-              {errors.emergenciaContato && <span className="form-error">{errors.emergenciaContato}</span>}
-            </div>
-          </div>
-
-          <div className="form-group">
-            <label className="form-label" htmlFor="emergenciaTelefone">Telefone de Emergência *</label>
-            <input type="tel" id="emergenciaTelefone" name="emergenciaTelefone"
-              className={`form-input ${errors.emergenciaTelefone ? 'error' : ''}`}
-              placeholder="(11) 99999-9999" value={formData.emergenciaTelefone} onChange={handleChange} />
-            {errors.emergenciaTelefone && <span className="form-error">{errors.emergenciaTelefone}</span>}
           </div>
 
           <div className="form-divider">Plano</div>

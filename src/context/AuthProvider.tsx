@@ -1,4 +1,5 @@
 import { useState, useCallback, type ReactNode } from 'react'
+import type { GoogleSignupProfile } from '../lib/googleSignup'
 import { authService } from '../services/auth.service'
 import type { RegisterData, User } from '../types'
 import { AuthContext } from './auth-context'
@@ -16,13 +17,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(session.user)
   }, [])
 
-  const loginWithGoogle = useCallback(async (credential: string, remember = true) => {
-    const session = await authService.loginWithGoogle(credential, remember)
+  const register = useCallback(async (data: RegisterData) => {
+    const session = await authService.register(data)
     setUser(session.user)
   }, [])
 
-  const register = useCallback(async (data: RegisterData) => {
-    const session = await authService.register(data)
+  const registerWithGoogle = useCallback(async (profile: GoogleSignupProfile) => {
+    const session = await authService.registerWithGoogle(profile)
     setUser(session.user)
   }, [])
 
@@ -38,8 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isAuthenticated: user !== null,
         isLoading,
         login,
-        loginWithGoogle,
         register,
+        registerWithGoogle,
         logout,
         setUser,
       }}
