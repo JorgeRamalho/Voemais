@@ -35,14 +35,24 @@ Este documento registra o estado operacional e próximos passos técnicos do por
 
 ### E-mail (Resend)
 
-Fluxo de código já está em produção (`/api/auth/forgot-password` + `/redefinir-senha`). Falta só o provedor:
+Fluxo de código já está em produção (`/api/auth/forgot-password` + `/redefinir-senha`). Falta configurar `RESEND_API_KEY` em Production (e Preview, se quiser).
 
-1. Abra e aceite os termos: [Aceitar Resend no Marketplace](https://vercel.com/jorge-r-barbosa-s-projects/~/integrations/accept-terms/resend?source=cli)
-2. No projeto, instale: `npx vercel install resend --name voemais-email -e production -e preview`
-3. Confirme variáveis: `RESEND_API_KEY` (criada pela integração ou em [resend.com](https://resend.com)), `EMAIL_FROM` (ex.: `Voe Mais <contato@voemais.com.br>` com domínio verificado), `APP_URL` = `https://voemais.vercel.app`
-4. Teste em `/login` → “Esqueceu a senha?” com um e-mail já cadastrado.
+**Opção A — gratuita (recomendada para começar):**
 
-**Sandbox Resend:** com `onboarding@resend.dev` só envia para o e-mail da conta Resend.
+1. Crie/controle em [resend.com](https://resend.com) → **API Keys** → nova chave.
+2. No projeto Vercel `voemais`: Settings → Environment Variables:
+   - `RESEND_API_KEY` = chave (Production + Preview, Sensitive)
+   - `EMAIL_FROM` = `Voe Mais <onboarding@resend.dev>` (teste) ou `Voe Mais <contato@voemais.com.br>` após verificar o domínio no Resend
+3. Redeploy (push em `main` ou Deploy na Vercel).
+4. Teste em `/login` → “Esqueceu a senha?” (com `onboarding@resend.dev`, o destinatário precisa ser o e-mail da conta Resend).
+
+**Opção B — integração Vercel Marketplace (plano pago Resend):**
+
+Checkout: [Resend via Vercel](https://vercel.com/jorge-r-barbosa-s-projects/~/integrations/checkout/resend?projectSlug=voemais) com `domain=voemais.com.br`, `region=sa-east-1`. Ou CLI:
+
+`npx vercel install resend --name voemais-email -e production -e preview --meta domain=voemais.com.br --meta region=sa-east-1`
+
+`APP_URL` em produção: `https://voemais.vercel.app`.
 
 ### SPA e API
 
