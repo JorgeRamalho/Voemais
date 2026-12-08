@@ -1,13 +1,7 @@
 import type { GoogleSignupProfile } from '../lib/googleSignup'
 import type { LoginData, RegisterData, User } from '../types'
-import {
-  findAccountByEmail,
-  mergeProfileEdit,
-  upsertAccount,
-  userFromGoogleProfile,
-  userFromRegisterData,
-  type ProfileEditPayload,
-} from '../utils/cadastroAccount'
+import type { ProfileEditPayload } from '../utils/cadastroAccount'
+import { api, ApiError } from './api/client'
 
 const AUTH_KEY = 'voemais_auth'
 const TOKEN_KEY = 'voemais_token'
@@ -17,65 +11,61 @@ export interface AuthSession {
   token: string
 }
 
-function delay(ms: number) {
-  return new Promise((resolve) => setTimeout(resolve, ms))
+type AuthApiResponse = AuthSession
+
+function mapUser(user: User): User {
+  return user
 }
 
 export const authService = {
   async login(data: LoginData): Promise<AuthSession> {
-    await delay(600)
-    const account = findAccountByEmail(data.email)
-    if (!account || !account.senha || account.senha !== data.senha) {
-      throw new Error('Credenciais inválidas')
-    }
-    const session: AuthSession = {
-      user: account.user,
-      token: `token-${Date.now()}`,
-    }
-    this.saveSession(session, data.remember)
-    return session
+    const session = await api.post<AuthApiResponse>('/auth/login', {
+      email: data.email,
+      senha: data.senha,
+    })
+    const normalized = { user: mapUser(session.user), token: session.token }
+    this.saveSession(normalized, data.remember)
+    return normalized
   },
 
   async register(data: RegisterData): Promise<AuthSession> {
-    await delay(900)
-    const existing = findAccountByEmail(data.email)
-    const user = userFromRegisterData(data)
-    if (existing) {
-      user.id = existing.user.id
-      user.matricula = existing.user.matricula
-      user.dataCadastro = existing.user.dataCadastro
-    }
-    upsertAccount({ email: user.email, senha: data.senha, user })
-    const session: AuthSession = { user, token: `token-${Date.now()}` }
-    this.saveSession(session, true)
-    return session
+    const session = await api.post<AuthApiResponse>('/auth/register', data)
+    const normalized = { user: mapUser(session.user), token: session.token }
+    this.saveSession(normalized, true)
+    return normalized
   },
 
   async updateProfile(payload: ProfileEditPayload): Promise<AuthSession> {
-    await delay(500)
-    const session = this.getSession()
-    if (!session) throw new Error('Sessão expirada')
-    const account = findAccountByEmail(session.user.email)
-    if (!account) throw new Error('Conta não encontrada')
-    const user = mergeProfileEdit(session.user, payload)
-    upsertAccount({ ...account, user })
-    const next: AuthSession = { user, token: session.token }
+    const session = await api.put<AuthApiResponse>('/auth/profile', payload)
+    const normalized = { user: mapUser(session.user), token: session.token }
     const persisted = localStorage.getItem(AUTH_KEY) !== null
-    this.saveSession(next, persisted)
-    return next
+    this.saveSession(normalized, persisted)
+    return normalized
   },
 
   async registerWithGoogle(profile: GoogleSignupProfile): Promise<AuthSession> {
-    await delay(500)
-    if (!profile.email) throw new Error('Conta Google sem e-mail')
-    const existing = findAccountByEmail(profile.email)
-    const user = existing?.user ?? userFromGoogleProfile(profile)
-    if (!existing) {
-      upsertAccount({ email: user.email, senha: '', user })
+    const session = await api.post<AuthApiResponse>('/auth/google', profile)
+    const normalized = { user: mapUser(session.user), token: session.token }
+    this.saveSession(normalized, true)
+    return normalized
+  },
+
+  async refreshSession(): Promise<AuthSession | null> {
+    try {
+      const current = this.getSession()
+      if (!current) return null
+      const session = await api.get<AuthApiResponse>('/auth/me')
+      const normalized = { user: mapUser(session.user), token: session.token }
+      const persisted = localStorage.getItem(AUTH_KEY) !== null
+      this.saveSession(normalized, persisted)
+      return normalized
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 401) {
+        this.logout()
+        return null
+      }
+      return this.getSession()
     }
-    const session: AuthSession = { user, token: `google-${Date.now()}` }
-    this.saveSession(session, true)
-    return session
   },
 
   saveSession(session: AuthSession, persist = true) {

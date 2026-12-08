@@ -1,7 +1,11 @@
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
+import { handleAuthRoute } from '../api/_lib/auth-handlers'
+import { hasDatabaseUrl, runMigrations } from '../api/_lib/db'
+import { corsPreflight, jsonError, sendJson } from '../api/_lib/http'
 
 const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
@@ -17,11 +21,60 @@ function mergeBuildEnv(mode: string): Record<string, string> {
   return { ...loadEnv(mode, projectRoot, ''), ...fromProcess }
 }
 
+async function handleDevAuth(
+  req: IncomingMessage,
+  res: ServerResponse,
+  next: (err?: unknown) => void,
+) {
+  const pathname = (req.url ?? '').split('?')[0] ?? ''
+  if (!pathname.startsWith('/api/auth/')) {
+    next()
+    return
+  }
+  try {
+    const handled = await handleAuthRoute(req, res, pathname)
+    if (!handled) next()
+  } catch (error) {
+    next(error)
+  }
+}
+
+async function handleDevMigrate(
+  req: IncomingMessage,
+  res: ServerResponse,
+  next: (err?: unknown) => void,
+) {
+  const pathname = (req.url ?? '').split('?')[0] ?? ''
+  if (pathname !== '/api/db/migrate') {
+    next()
+    return
+  }
+  if (corsPreflight(req, res)) return
+  if (req.method !== 'POST') {
+    jsonError(res, 405, 'Método não permitido')
+    return
+  }
+  if (!hasDatabaseUrl()) {
+    jsonError(res, 503, 'DATABASE_URL não configurada no ambiente local')
+    return
+  }
+  try {
+    await runMigrations()
+    sendJson(res, 200, { ok: true, message: 'Schema aplicado com sucesso' })
+  } catch (error) {
+    const message = error instanceof Error ? error.message : 'Falha na migração'
+    jsonError(res, 500, message)
+  }
+}
+
 function mockApiPlugin(): Plugin {
   return {
     name: 'mock-api',
     configureServer(server) {
       const googleClientId = readGoogleClientIdFromEnv(mergeBuildEnv(server.config.mode))
+
+      server.middlewares.use(handleDevAuth)
+      server.middlewares.use(handleDevMigrate)
 
       server.middlewares.use('/api/runtime-config', (req, res) => {
         res.setHeader('Access-Control-Allow-Origin', '*')

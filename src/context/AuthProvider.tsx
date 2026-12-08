@@ -1,4 +1,4 @@
-import { useState, useCallback, type ReactNode } from 'react'
+import { useState, useCallback, useEffect, type ReactNode } from 'react'
 import type { GoogleSignupProfile } from '../lib/googleSignup'
 import { authService } from '../services/auth.service'
 import type { RegisterData, User } from '../types'
@@ -11,7 +11,24 @@ function readSessionUser(): User | null {
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(readSessionUser)
-  const [isLoading] = useState(false)
+  const [isLoading, setIsLoading] = useState(() => readSessionUser() !== null)
+
+  useEffect(() => {
+    const session = authService.getSession()
+    if (!session) {
+      setIsLoading(false)
+      return
+    }
+    let cancelled = false
+    void authService.refreshSession().then((next) => {
+      if (cancelled) return
+      setUser(next?.user ?? null)
+      setIsLoading(false)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const login = useCallback(async (email: string, senha: string, remember: boolean) => {
     const session = await authService.login({ email, senha, remember })
