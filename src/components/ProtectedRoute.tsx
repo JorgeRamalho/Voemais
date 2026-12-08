@@ -1,27 +1,24 @@
+import type { ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
 
-interface ProtectedRouteProps {
-  children: React.ReactNode
-}
-
-function ProtectedRoute({ children }: ProtectedRouteProps) {
+function ProtectedRoute({ children }: { children: ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth()
   const location = useLocation()
 
   if (isLoading) {
     return (
-      <div className="auth-page" style={{ minHeight: '60vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <span className="spinner spinner-lg" aria-label="Carregando" />
+      <div className="page-loading" role="status" aria-live="polite">
+        Carregando…
       </div>
     )
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location.pathname }} replace />
+    return <Navigate to="/login" replace state={{ from: location.pathname }} />
   }
 
-  return <>{children}</>
+  return children
 }
 
 export default ProtectedRoute

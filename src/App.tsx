@@ -13,6 +13,7 @@ const Home = lazy(() => import('./pages/Home'))
 const Login = lazy(() => import('./pages/Login'))
 const Register = lazy(() => import('./pages/Register'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
+const DashboardActivity = lazy(() => import('./pages/DashboardActivity'))
 const Booking = lazy(() => import('./pages/Booking'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Help = lazy(() => import('./pages/Help'))
@@ -44,9 +45,23 @@ function App() {
             path="/dashboard"
             element={
               <ProtectedRoute>
-                <Header />
-                <Dashboard />
-                <Footer />
+                <>
+                  <Header />
+                  <Dashboard />
+                  <Footer />
+                </>
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard/atividade"
+            element={
+              <ProtectedRoute>
+                <>
+                  <Header />
+                  <DashboardActivity />
+                  <Footer />
+                </>
               </ProtectedRoute>
             }
           />

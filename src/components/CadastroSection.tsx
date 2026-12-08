@@ -2,7 +2,7 @@ import RegisterForm from './RegisterForm'
 
 const benefits = [
   { icon: '✈️', text: 'Reserve voos e serviços com preços competitivos' },
-  { icon: '🎫', text: 'Acompanhe milhas e movimentações no painel' },
+  { icon: '🎫', text: 'Veja todos os dados do cadastro no painel' },
   { icon: '💎', text: 'Escolha o plano Bronze, Prata ou Ouro' },
   { icon: '🔒', text: 'Dados protegidos conforme nossa política de privacidade' },
   { icon: '📞', text: 'Suporte humano quando você precisar, do planejamento ao embarque.' },

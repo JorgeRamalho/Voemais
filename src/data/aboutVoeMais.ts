@@ -6,6 +6,10 @@ export const ABOUT_INTRO = {
     'Somos o portal que junta tudo o que uma viagem pede — do primeiro “pra onde vamos?” até o “que bom que voltamos!”. Com carinho, emojis e tecnologia, conectamos brasileiros ao mundo (e ao Brasil) com voos, hotéis, carros, experiências e muito mais em um só lugar.',
 } as const
 
+/** Legenda do bloco “Pronto para viajar?” na home */
+export const HOME_QUEM_SOMOS_TEASER =
+  'Somos a Voe Mais: o portal que conecta você a voos, hotéis, carros e experiências com transparência, tecnologia e suporte humano em cada etapa da jornada.'
+
 export const ABOUT_MISSION = {
   emoji: '🎯',
   title: 'Nossa Missão',

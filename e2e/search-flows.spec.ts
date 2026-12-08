@@ -14,6 +14,7 @@ test.beforeEach(async ({ page }) => {
     if (!sessionStorage.getItem(boot)) {
       localStorage.removeItem('voemais_auth')
       localStorage.removeItem('voemais_token')
+      localStorage.removeItem('voemais_accounts')
       sessionStorage.removeItem('voemais_auth')
       sessionStorage.removeItem('voemais_token')
       sessionStorage.setItem(boot, '1')

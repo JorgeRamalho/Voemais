@@ -13,8 +13,10 @@ export interface User {
   emergenciaContato: string;
   emergenciaTelefone: string;
   dataCadastro: string;
+  ultimaAtualizacao?: string;
   plano: string;
   status: 'active' | 'pending' | 'inactive';
+  termosAceitos: boolean;
 }
 
 export interface Endereco {

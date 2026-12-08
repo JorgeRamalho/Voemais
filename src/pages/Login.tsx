@@ -1,11 +1,14 @@
-import { Link } from 'react-router-dom'
+import { Link, Navigate } from 'react-router-dom'
 import AuthBackHome from '../components/AuthBackHome'
 import Logo from '../components/Logo'
 import LoginForm from '../components/LoginForm'
+import { useAuth } from '../context/useAuth'
 import { usePageTitle } from '../utils/usePageTitle'
 
 function Login() {
   usePageTitle('Entrar — Voe Mais')
+  const { isAuthenticated } = useAuth()
+  if (isAuthenticated) return <Navigate to="/dashboard" replace />
 
   return (
     <main className="auth-page" id="main-content">

@@ -93,13 +93,6 @@ export const APP_ROUTES: SiteLink[] = [
     description: 'Criar conta completa',
   },
   {
-    id: 'dashboard',
-    label: 'Painel',
-    href: '/dashboard',
-    kind: 'route',
-    description: 'Área logada do usuário',
-  },
-  {
     id: 'contato',
     label: 'Fale Conosco',
     href: '/contato',
@@ -122,6 +115,14 @@ export const APP_ROUTES: SiteLink[] = [
   },
 ]
 
+export const DASHBOARD_ROUTE: SiteLink = {
+  id: 'dashboard',
+  label: 'Painel',
+  href: '/dashboard',
+  kind: 'route',
+  description: 'Painel com os dados enviados no cadastro',
+}
+
 /** Seções da Home — rota `/` + âncora para scroll preciso */
 export const HOME_SECTIONS: SiteLink[] = []
 
@@ -136,10 +137,10 @@ export const HOME_RESERVAR_LINK: SiteLink = {
 }
 
 /** Página dedicada Fale Conosco */
-export const CONTACT_PAGE: SiteLink = APP_ROUTES[5]
+export const CONTACT_PAGE: SiteLink = APP_ROUTES[4]
 
 /** Institucional — Quem Somos / Por que reservar */
-export const ABOUT_PAGE: SiteLink = APP_ROUTES[7]
+export const ABOUT_PAGE: SiteLink = APP_ROUTES[6]
 
 /** Barra superior do rodapé — cada item com destino funcional */
 export const FOOTER_CONTACT_ITEMS: SiteLink[] = [
@@ -227,7 +228,7 @@ export const FOOTER_NAV_GROUPS = {
   },
   account: {
     title: 'Conta',
-    links: [APP_ROUTES[2], APP_ROUTES[3], APP_ROUTES[4]],
+    links: [APP_ROUTES[2], APP_ROUTES[3], DASHBOARD_ROUTE],
   },
   support: {
     title: 'Suporte',

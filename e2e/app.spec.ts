@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -6,6 +6,7 @@ test.beforeEach(async ({ page }) => {
     if (!sessionStorage.getItem(boot)) {
       localStorage.removeItem('voemais_auth')
       localStorage.removeItem('voemais_token')
+      localStorage.removeItem('voemais_accounts')
       sessionStorage.removeItem('voemais_auth')
       sessionStorage.removeItem('voemais_token')
       sessionStorage.setItem(boot, '1')
@@ -82,25 +83,72 @@ test.describe('Home Page', () => {
   })
 })
 
+async function acceptLegalIfPresent(page: Page) {
+  const accept = page.getByRole('button', { name: 'Aceitar' })
+  if (await accept.isVisible()) await accept.click()
+}
+
+async function fillCadastroForm(page: Page) {
+  await page.locator('#nome').fill('Ana')
+  await page.locator('#sobrenome').fill('Costa')
+  await page.locator('#email').fill('ana.costa@email.com')
+  await page.locator('#telefone').fill('81999998888')
+  await page.locator('#cpf').fill('52998224725')
+  await page.locator('#dataNascimento').fill('1992-04-18')
+  await page.locator('#genero').selectOption('Feminino')
+  await page.locator('#senha').fill('senha123')
+  await page.locator('#confirmarSenha').fill('senha123')
+  await page.getByRole('button', { name: /Próximo/ }).click()
+  await page.locator('#cep').fill('5003012')
+  await page.locator('#numero').fill('200')
+  await page.locator('#logradouro').fill('Rua da Aurora')
+  await page.locator('#complemento').fill('Apto 12')
+  await page.locator('#bairro').fill('Boa Vista')
+  await page.locator('#cidade').fill('Recife')
+  await page.locator('#estado').selectOption('PE')
+  await page.locator('#plano').selectOption('plus')
+  await page.locator('input[name="termos"]').check()
+}
+
 test.describe('Authentication', () => {
-  test('should redirect unauthenticated users from dashboard', async ({ page }) => {
+  test('should redirect unauthenticated users from dashboard to login', async ({ page }) => {
     await page.goto('/dashboard')
     await expect(page).toHaveURL(/\/login/)
-  })
-
-  test('should login and access dashboard', async ({ page }) => {
-    await page.goto('/login')
-    await page.getByLabel('E-mail').fill('teste@email.com')
-    await page.getByLabel('Senha').fill('senha123')
-    await page.getByRole('button', { name: 'Entrar' }).click()
-    await expect(page).toHaveURL(/\/dashboard/)
-    await expect(page.getByText(/Olá/i)).toBeVisible()
   })
 
   test('should show validation errors on empty login', async ({ page }) => {
     await page.goto('/login')
     await page.getByRole('button', { name: 'Entrar' }).click()
     await expect(page.getByText('E-mail é obrigatório')).toBeVisible()
+  })
+
+  test('should register and open dashboard with form fields', async ({ page }) => {
+    await page.goto('/cadastro')
+    await acceptLegalIfPresent(page)
+    await fillCadastroForm(page)
+    await page.getByRole('button', { name: 'Cadastrar' }).click()
+    await expect(page).toHaveURL(/\/dashboard/)
+    await expect(page.getByRole('heading', { name: 'Ana Costa' })).toBeVisible()
+    await expect(page.getByText('ana.costa@email.com').first()).toBeVisible()
+    await expect(page.getByText('Rua da Aurora').first()).toBeVisible()
+    await expect(page.getByText('Recife').first()).toBeVisible()
+    await expect(page.getByText('Prata').first()).toBeVisible()
+    await expect(page.getByText('Carlos Silva')).toHaveCount(0)
+  })
+
+  test('should login with registered account and open dashboard', async ({ page }) => {
+    await page.goto('/cadastro')
+    await acceptLegalIfPresent(page)
+    await fillCadastroForm(page)
+    await page.getByRole('button', { name: 'Cadastrar' }).click()
+    await expect(page).toHaveURL(/\/dashboard/)
+    await page.getByRole('button', { name: 'Sair' }).click()
+    await page.goto('/login')
+    await page.getByLabel('E-mail').fill('ana.costa@email.com')
+    await page.getByLabel('Senha').fill('senha123')
+    await page.getByRole('button', { name: 'Entrar' }).click()
+    await expect(page).toHaveURL(/\/dashboard/)
+    await expect(page.getByRole('heading', { name: 'Ana Costa' })).toBeVisible()
   })
 })
 

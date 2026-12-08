@@ -7,7 +7,8 @@ function LoginForm() {
   const navigate = useNavigate()
   const location = useLocation()
   const { login } = useAuth()
-  const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+  const redirectFrom = (location.state as { from?: string } | null)?.from
+  const from = redirectFrom || '/dashboard'
   const [formData, setFormData] = useState<LoginData>({
     email: '',
     senha: '',
@@ -19,6 +20,7 @@ function LoginForm() {
   const [recoverEmail, setRecoverEmail] = useState('')
   const [recoverMsg, setRecoverMsg] = useState('')
   const [recoverError, setRecoverError] = useState('')
+  const [showSenha, setShowSenha] = useState(false)
 
   const validate = (): boolean => {
     const newErrors: FormErrors = {}
@@ -99,15 +101,49 @@ function LoginForm() {
 
       <div className="form-group">
         <label className="form-label" htmlFor="senha">Senha</label>
-        <input
-          type="password"
-          id="senha"
-          name="senha"
-          className={`form-input ${errors.senha ? 'error' : ''}`}
-          placeholder="Sua senha"
-          value={formData.senha}
-          onChange={handleChange}
-        />
+        <div className="password-input-wrap">
+          <input
+            type={showSenha ? 'text' : 'password'}
+            id="senha"
+            name="senha"
+            className={`form-input ${errors.senha ? 'error' : ''}`}
+            placeholder="Sua senha"
+            value={formData.senha}
+            onChange={handleChange}
+            autoComplete="current-password"
+          />
+          <button
+            type="button"
+            className="password-input-toggle"
+            onClick={() => setShowSenha((visible) => !visible)}
+            aria-label={showSenha ? 'Ocultar senha' : 'Ver senha'}
+            aria-pressed={showSenha}
+          >
+            {showSenha ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M3 3l18 18M10.58 10.58A2 2 0 0 0 12 14a2 2 0 0 0 1.42-.58M9.88 4.24A10.94 10.94 0 0 1 12 4c5 0 9.27 3.11 10 8a10.8 10.8 0 0 1-2.16 4.19M6.61 6.61A10.8 10.8 0 0 0 4 12c.73 4.89 5 8 10 8 1.39 0 2.72-.28 3.93-.79"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path
+                  d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
+                <circle cx="12" cy="12" r="3" stroke="currentColor" strokeWidth="2" />
+              </svg>
+            )}
+            <span className="password-input-toggle-text">{showSenha ? 'Ocultar' : 'Ver'}</span>
+          </button>
+        </div>
         {errors.senha && <span className="form-error">{errors.senha}</span>}
       </div>
 

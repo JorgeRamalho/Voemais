@@ -1,180 +1,485 @@
-import { Link, useNavigate } from 'react-router-dom'
-import type { Movimentacao } from '../types'
+import { useMemo, useState } from 'react'
+import CadastroEditModal from '../components/CadastroEditModal'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
-import { getPlanoNome } from '../data/planos'
+import {
+  CADASTRO_FIELD_GROUPS,
+  CADASTRO_FIELDS,
+  ageFromBirthDate,
+  displayFieldValue,
+  formatAddressLine,
+  formatDateBR,
+  formatDateTimeBR,
+  getCadastroCompleteness,
+  getCadastroInventoryFields,
+  getGroupCompleteness,
+  getPlanoEmoji,
+  FORM_BOARD_EMOJI,
+  isFieldFilled,
+  sortCadastroFields,
+  type CadastroFieldGroupId,
+  type CadastroFieldSort,
+} from '../data/cadastroFields'
+import { getPlanoNome, planosDisponiveis } from '../data/planos'
 import { usePageTitle } from '../utils/usePageTitle'
+import { fullName, userInitials } from '../utils/cadastroAccount'
 
-const mockMovimentacoes: Movimentacao[] = [
-  { id: 'MOV-001', data: '15/06/2025', descricao: 'Passagem GRU-JFK', tipo: 'debito', valor: 2450.00, status: 'Confirmado' },
-  { id: 'MOV-002', data: '10/06/2025', descricao: 'Milhas bônus', tipo: 'credito', valor: 5000, status: 'Processado' },
-  { id: 'MOV-003', data: '01/06/2025', descricao: 'Passagem SDU-CGH', tipo: 'debito', valor: 890.00, status: 'Confirmado' },
-  { id: 'MOV-004', data: '28/05/2025', descricao: 'Milhas promocionais', tipo: 'credito', valor: 2000, status: 'Processado' },
-  { id: 'MOV-005', data: '15/05/2025', descricao: 'Passagem GRU-LIS', tipo: 'debito', valor: 3800.00, status: 'Confirmado' },
-]
+type GroupFilter = 'all' | CadastroFieldGroupId
+
+function FormBoardEmoji({
+  emoji,
+  className,
+}: {
+  emoji: string
+  className?: string
+}) {
+  return (
+    <span
+      className={`form-board-emoji${className ? ` ${className}` : ''}`}
+      aria-hidden="true"
+    >
+      {emoji}
+    </span>
+  )
+}
 
 function Dashboard() {
-  const { user, logout } = useAuth()
-  const navigate = useNavigate()
-  usePageTitle('Painel — Voe Mais')
+  usePageTitle('Painel de cadastro — Voe Mais')
+  const { user } = useAuth()
+  const [query, setQuery] = useState('')
+  const [group, setGroup] = useState<GroupFilter>('all')
+  const [sort, setSort] = useState<CadastroFieldSort>('priority')
+  const [copied, setCopied] = useState('')
+  const [editOpen, setEditOpen] = useState(false)
+
+  const completeness = useMemo(
+    () => (user ? getCadastroCompleteness(user) : { filled: 0, total: 0, percent: 0 }),
+    [user],
+  )
+
+  const groupStats = useMemo(
+    () =>
+      CADASTRO_FIELD_GROUPS.map((item) => ({
+        ...item,
+        ...(user
+          ? getGroupCompleteness(user, item.id)
+          : { filled: 0, total: 0, percent: 0 }),
+      })),
+    [user],
+  )
+
+  const inventoryGroups = useMemo(() => {
+    if (!user) return []
+    const needle = query.trim().toLowerCase()
+    const filtered = getCadastroInventoryFields().filter((field) => {
+      if (group !== 'all' && field.group !== group) return false
+      const value = field.getValue(user)
+      const groupLabel =
+        CADASTRO_FIELD_GROUPS.find((item) => item.id === field.group)?.label ?? ''
+      if (!needle) return true
+      return (
+        field.label.toLowerCase().includes(needle) ||
+        value.toLowerCase().includes(needle) ||
+        groupLabel.toLowerCase().includes(needle)
+      )
+    })
+
+    const byGroup = new Map<CadastroFieldGroupId, typeof filtered>()
+    for (const field of filtered) {
+      const bucket = byGroup.get(field.group) ?? []
+      bucket.push(field)
+      byGroup.set(field.group, bucket)
+    }
+
+    return CADASTRO_FIELD_GROUPS.filter((item) => byGroup.has(item.id)).map((item) => ({
+      ...item,
+      fields: sortCadastroFields(byGroup.get(item.id) ?? [], sort, user),
+    }))
+  }, [user, query, group, sort])
+
+  const inventoryCount = useMemo(
+    () => inventoryGroups.reduce((total, item) => total + item.fields.length, 0),
+    [inventoryGroups],
+  )
 
   if (!user) return null
 
-  const handleLogout = () => {
-    logout()
-    navigate('/')
+  const name = fullName(user)
+  const age = ageFromBirthDate(user.dataNascimento)
+  const plano = planosDisponiveis.find((item) => item.id === user.plano)
+  const local =
+    [user.endereco.cidade, user.endereco.estado].filter(Boolean).join('/') || 'Não informado'
+  const address = formatAddressLine(user)
+  const updatedLabel = formatDateTimeBR(user.ultimaAtualizacao ?? user.dataCadastro)
+
+  const copyValue = async (label: string, value: string) => {
+    if (!value.trim()) return
+    try {
+      await navigator.clipboard.writeText(value)
+      setCopied(label)
+      window.setTimeout(() => setCopied(''), 1800)
+    } catch {
+      setCopied('')
+    }
+  }
+
+  const exportCsv = () => {
+    const header = 'Campo,Valor'
+    const body = CADASTRO_FIELDS.map((field) => {
+      const value = field.getValue(user).replaceAll('"', '""')
+      return `"${field.label}","${value}"`
+    }).join('\n')
+    const blob = new Blob([`\uFEFF${header}\n${body}\n`], {
+      type: 'text/csv;charset=utf-8;',
+    })
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `cadastro-${user.nome.toLowerCase() || 'voemais'}.csv`
+    link.click()
+    URL.revokeObjectURL(url)
   }
 
   return (
-    <main className="main-content" id="main-content">
-      <div className="container">
-        <div className="dashboard">
-          {/* Header */}
-          <div className="dashboard-header">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <div>
-                <h1>Olá, {user.nome}!</h1>
-                <p>Bem-vindo ao seu painel de controle</p>
-              </div>
-              <div className="flex gap-2">
-                <span className={`status-badge ${user.status}`}>
-                  {user.status === 'active' ? 'Ativo' : user.status}
-                </span>
-                <button type="button" onClick={handleLogout} className="btn btn-outline btn-sm">Sair</button>
-              </div>
-            </div>
-          </div>
+    <main className="form-board-page" id="main-content">
+      <div className="form-board">
+        <nav className="form-board-breadcrumb" aria-label="Você está em">
+          <Link to="/">
+            <FormBoardEmoji emoji={FORM_BOARD_EMOJI.home} /> Início
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span>
+            <FormBoardEmoji emoji={FORM_BOARD_EMOJI.panel} /> Painel de cadastro
+          </span>
+        </nav>
 
-          {/* Profile Card */}
-          <div className="dashboard-grid">
-            <div className="dashboard-card dashboard-card--wide">
-              <div className="flex items-center gap-4">
-                <div style={{
-                  width: 64, height: 64, borderRadius: '50%',
-                  background: 'var(--gradient-primary)',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  color: 'white', fontSize: '1.5rem', fontWeight: 700,
-                  flexShrink: 0,
-                }}>
-                  {(user.nome[0] ?? '').toUpperCase()}{(user.sobrenome[0] ?? '').toUpperCase()}
+        <header className="form-board-toolbar">
+          <div>
+            <p className="form-board-kicker">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.panel} /> Painel de cadastro
+            </p>
+            <h1 className="form-board-title">Dados enviados no formulário</h1>
+            <p className="form-board-updated">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.updated} />
+              Última atualização: {updatedLabel || 'agora'}
+            </p>
+          </div>
+          <div className="form-board-actions">
+            <button type="button" className="btn btn-secondary" onClick={exportCsv}>
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.export} /> Exportar CSV
+            </button>
+            <button type="button" className="btn btn-outline" onClick={() => window.print()}>
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.print} /> Imprimir
+            </button>
+            <Link to="/dashboard/atividade" className="btn btn-outline">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.activity} /> Histórico e milhas
+            </Link>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setEditOpen(true)}
+            >
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.edit} /> Atualizar cadastro
+            </button>
+          </div>
+        </header>
+
+        <CadastroEditModal open={editOpen} onClose={() => setEditOpen(false)} />
+
+        <section className="form-board-hero" aria-labelledby="form-board-user-name">
+          <div className="form-board-avatar" aria-hidden="true">
+            {userInitials(user)}
+          </div>
+          <div className="form-board-hero-copy">
+            <p className="form-board-hero-label">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.holder} /> Titular do cadastro
+            </p>
+            <h2 id="form-board-user-name" className="form-board-name">
+              {name || 'Nome'}
+            </h2>
+            <p className="form-board-hero-meta">
+              <span>
+                <FormBoardEmoji emoji="✉️" /> {displayFieldValue(user.email)}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span>
+                <FormBoardEmoji emoji="📱" /> {displayFieldValue(user.telefone)}
+              </span>
+              <span aria-hidden="true">·</span>
+              <span className="form-board-plan-chip">
+                <FormBoardEmoji emoji={getPlanoEmoji(user.plano)} />
+                {getPlanoNome(user.plano)}
+              </span>
+            </p>
+            {address ? (
+              <p className="form-board-hero-address">
+                <FormBoardEmoji emoji={FORM_BOARD_EMOJI.location} /> {address}
+              </p>
+            ) : null}
+          </div>
+        </section>
+
+        <section className="form-board-kpis" aria-label="Indicadores do cadastro">
+          <article className="form-board-kpi">
+            <p className="form-board-kpi-label">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.completeness} className="form-board-emoji--kpi" />
+              Completude
+            </p>
+            <p className="form-board-kpi-value">{completeness.percent}%</p>
+            <p className="form-board-kpi-hint">
+              {completeness.filled} de {completeness.total} campos obrigatórios
+            </p>
+          </article>
+          <article className="form-board-kpi">
+            <p className="form-board-kpi-label">
+              <FormBoardEmoji emoji={getPlanoEmoji(user.plano)} className="form-board-emoji--kpi" />
+              Plano
+            </p>
+            <p className="form-board-kpi-value">{getPlanoNome(user.plano)}</p>
+            <p className="form-board-kpi-hint">{plano?.descricao ?? 'Selecionado no formulário'}</p>
+          </article>
+          <article className="form-board-kpi">
+            <p className="form-board-kpi-label">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.location} className="form-board-emoji--kpi" />
+              Cidade / UF
+            </p>
+            <p className="form-board-kpi-value">{local}</p>
+            <p className="form-board-kpi-hint">{displayFieldValue(user.endereco.bairro)}</p>
+          </article>
+          <article className="form-board-kpi">
+            <p className="form-board-kpi-label">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.birth} className="form-board-emoji--kpi" />
+              Nascimento
+            </p>
+            <p className="form-board-kpi-value">
+              {age !== null ? `${age} anos` : displayFieldValue(formatDateBR(user.dataNascimento))}
+            </p>
+            <p className="form-board-kpi-hint">
+              {age !== null ? formatDateBR(user.dataNascimento) : 'Informado no formulário'}
+            </p>
+          </article>
+        </section>
+
+        <section className="form-board-details" aria-labelledby="form-board-details-title">
+          <div className="form-board-section-head">
+            <h3 id="form-board-details-title">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.details} className="form-board-emoji--heading" />
+              Detalhe por grupo
+            </h3>
+            <p>Cada informação abaixo veio diretamente do formulário de cadastro.</p>
+          </div>
+          <div className="form-board-groups">
+            {CADASTRO_FIELD_GROUPS.map((item) => (
+              <article key={item.id} className="form-board-card" aria-labelledby={`group-${item.id}`}>
+                <h4 id={`group-${item.id}`}>
+                  <FormBoardEmoji emoji={item.emoji} className="form-board-emoji--heading" />
+                  {item.label}
+                </h4>
+                <dl className="form-board-fields">
+                  {sortCadastroFields(
+                    CADASTRO_FIELDS.filter((field) => field.group === item.id),
+                    'priority',
+                    user,
+                  ).map((field) => {
+                    const value = field.getValue(user)
+                    const canCopy = field.id === 'email' || field.id === 'telefone' || field.id === 'cpf'
+                    return (
+                      <div
+                        key={field.id}
+                        className={`form-board-field${field.highlight ? ' is-name' : ''}`}
+                      >
+                        <dt>
+                          <FormBoardEmoji emoji={field.emoji} /> {field.label}
+                        </dt>
+                        <dd>
+                          <span>{displayFieldValue(value)}</span>
+                          {canCopy && isFieldFilled(value) ? (
+                            <button
+                              type="button"
+                              className="form-board-copy"
+                              onClick={() => copyValue(field.label, value)}
+                            >
+                              {copied === field.label ? (
+                                <>
+                                  <FormBoardEmoji emoji={FORM_BOARD_EMOJI.copied} /> Copiado
+                                </>
+                              ) : (
+                                <>
+                                  <FormBoardEmoji emoji={FORM_BOARD_EMOJI.copy} /> Copiar
+                                </>
+                              )}
+                            </button>
+                          ) : null}
+                        </dd>
+                      </div>
+                    )
+                  })}
+                </dl>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {completeness.percent < 100 ? (
+          <aside className="form-board-alert" role="status">
+            <p>
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.alert} className="form-board-emoji--alert" />
+              Este cadastro está {completeness.percent}% completo. Atualize o formulário para
+              preencher os campos pendentes.
+            </p>
+            <Link to="/cadastro" className="btn btn-primary btn-sm">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.complete} /> Completar agora
+            </Link>
+          </aside>
+        ) : null}
+
+        <section className="form-board-progress" aria-labelledby="form-board-progress-title">
+          <div className="form-board-section-head">
+            <h3 id="form-board-progress-title">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.progress} className="form-board-emoji--heading" />
+              Preenchimento por grupo
+            </h3>
+            <p>Cada barra corresponde aos campos obrigatórios daquele bloco do formulário.</p>
+          </div>
+          <ul className="form-board-bars">
+            {groupStats.map((item) => (
+              <li key={item.id}>
+                <div className="form-board-bar-meta">
+                  <span>
+                    <FormBoardEmoji emoji={item.emoji} /> {item.label}
+                  </span>
+                  <span>
+                    {item.filled}/{item.total}
+                  </span>
                 </div>
-                <div>
-                  <h3 style={{ marginBottom: '0.25rem' }}>{user.nome} {user.sobrenome}</h3>
-                  <p style={{ margin: 0, fontSize: '0.875rem' }}>
-                    Matrícula: <strong>{user.matricula}</strong> &nbsp;|&nbsp; Plano: <strong>{getPlanoNome(user.plano)}</strong>
-                  </p>
-                  <p style={{ margin: '0.25rem 0 0', fontSize: '0.875rem', color: 'var(--color-text-muted)' }}>
-                    {user.email}{user.telefone ? ` | ${user.telefone}` : ''}
-                  </p>
+                <div
+                  className="form-board-bar"
+                  role="meter"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={item.percent}
+                  aria-label={`${item.label}: ${item.percent}%`}
+                >
+                  <span style={{ width: `${item.percent}%` }} />
                 </div>
-              </div>
-            </div>
+              </li>
+            ))}
+          </ul>
+        </section>
 
-            <div className="dashboard-card" style={{ textAlign: 'center' }}>
-              <div className="dashboard-card-header" style={{ justifyContent: 'center' }}>
-                <h3>🌟 Milhas</h3>
-              </div>
-              <div className="dashboard-card-value" style={{ color: 'var(--color-accent)' }}>12.450</div>
-              <span className="dashboard-card-change positive">✈️ +2.000 este mês</span>
+        <section className="form-board-table-section" aria-labelledby="form-board-table-title">
+          <div className="form-board-section-head form-board-section-head--row">
+            <div>
+              <h3 id="form-board-table-title">
+                <FormBoardEmoji emoji={FORM_BOARD_EMOJI.inventory} className="form-board-emoji--heading" />
+                Inventário de campos
+              </h3>
+              <p>Campos agrupados conforme os blocos do formulário; busque, filtre e ordene dentro de cada grupo.</p>
             </div>
+            <p className="form-board-count" role="status" aria-live="polite">
+              <FormBoardEmoji emoji="🧮" /> {inventoryCount}{' '}
+              {inventoryCount === 1 ? 'campo' : 'campos'}
+            </p>
           </div>
 
-          {/* Details Grid */}
-          <div className="dashboard-grid dashboard-grid--split">
-            <div className="dashboard-card">
-              <div className="dashboard-card-header">
-                <h3>👤 Dados Pessoais</h3>
-                <Link to="/cadastro" className="text-sm" style={{ fontWeight: 600 }}>Editar</Link>
-              </div>
-              <div style={{ fontSize: '0.875rem', lineHeight: 2 }}>
-                <div><strong>📄 CPF:</strong> {user.cpf}</div>
-                <div><strong>🎂 Nascimento:</strong> {user.dataNascimento}</div>
-                <div><strong>⚤ Gênero:</strong> {user.genero}</div>
-                <div><strong>🩸 Tipo Sanguíneo:</strong> {user.tipoSanguineo}</div>
-              </div>
-            </div>
-
-            <div className="dashboard-card">
-              <div className="dashboard-card-header">
-                <h3>📍 Endereço</h3>
-                <Link to="/cadastro" className="text-sm" style={{ fontWeight: 600 }}>Editar</Link>
-              </div>
-              <div style={{ fontSize: '0.875rem', lineHeight: 2 }}>
-                <div>🏠 {user.endereco.logradouro}, {user.endereco.numero}{user.endereco.complemento ? ` - ${user.endereco.complemento}` : ''}</div>
-                <div>📌 {user.endereco.bairro}, {user.endereco.cidade} - {user.endereco.estado}</div>
-                <div><strong>📮 CEP:</strong> {user.endereco.cep}</div>
-              </div>
-            </div>
-
-            <div className="dashboard-card">
-              <div className="dashboard-card-header">
-                <h3>🆘 Emergência</h3>
-              </div>
-              <div style={{ fontSize: '0.875rem', lineHeight: 2 }}>
-                <div><strong>👤 Contato:</strong> {user.emergenciaContato}</div>
-                <div><strong>📞 Telefone:</strong> {user.emergenciaTelefone}</div>
-              </div>
-            </div>
-
-            <div className="dashboard-card">
-              <div className="dashboard-card-header">
-                <h3>📋 Cadastro</h3>
-              </div>
-              <div style={{ fontSize: '0.875rem', lineHeight: 2 }}>
-                <div><strong>📅 Data:</strong> {user.dataCadastro}</div>
-                <div><strong>🔖 Matrícula:</strong> {user.matricula}</div>
-                <div><strong>✅ Status:</strong> <span className={`status-badge ${user.status}`}>Ativo</span></div>
-              </div>
-            </div>
+          <div className="form-board-filters">
+            <label className="form-board-search">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.search} className="form-board-emoji--search" />
+              <span className="visually-hidden">Buscar campo ou valor</span>
+              <input
+                type="search"
+                className="form-input"
+                placeholder="Buscar campo ou valor"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+            </label>
+            <label className="form-board-filter">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.filter} className="form-board-emoji--filter" />
+              <span className="visually-hidden">Filtrar por grupo</span>
+              <select
+                className="form-select"
+                value={group}
+                onChange={(event) => setGroup(event.target.value as GroupFilter)}
+              >
+                <option value="all">🗂️ Todos os grupos</option>
+                {CADASTRO_FIELD_GROUPS.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.emoji} {item.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="form-board-filter">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.sort} className="form-board-emoji--filter" />
+              <span className="visually-hidden">Ordenar</span>
+              <select
+                className="form-select"
+                value={sort}
+                onChange={(event) => setSort(event.target.value as CadastroFieldSort)}
+              >
+                <option value="priority">⭐ Por relevância</option>
+                <option value="label">🔤 Ordenar por campo</option>
+                <option value="value">🔢 Ordenar por valor</option>
+              </select>
+            </label>
           </div>
 
-          {/* Transactions Table */}
-          <div className="dashboard-table" style={{ marginTop: '2rem' }}>
-            <div className="dashboard-table-header">
-              📊 Histórico de Movimentações
+          {inventoryCount === 0 ? (
+            <div className="form-board-empty">
+              <FormBoardEmoji emoji={FORM_BOARD_EMOJI.empty} className="form-board-emoji--empty" />
+              <p>Nenhum campo encontrado para essa busca.</p>
+              <button type="button" className="btn btn-secondary" onClick={() => { setQuery(''); setGroup('all') }}>
+                <FormBoardEmoji emoji={FORM_BOARD_EMOJI.clear} /> Limpar filtros
+              </button>
             </div>
-            <div style={{ overflowX: 'auto' }}>
-              <table>
+          ) : (
+            <div className="form-board-table-wrap">
+              <table className="form-board-table form-board-table--grouped">
+                <caption className="visually-hidden">
+                  Campos do formulário de cadastro de {name}, agrupados por bloco
+                </caption>
                 <thead>
                   <tr>
-                    <th>🔖 ID</th>
-                    <th>📅 Data</th>
-                    <th>✈️ Descrição</th>
-                    <th>📌 Tipo</th>
-                    <th>💰 Valor</th>
-                    <th>✅ Status</th>
+                    <th scope="col">Campo</th>
+                    <th scope="col">Valor</th>
+                    <th scope="col">Situação</th>
                   </tr>
                 </thead>
-                <tbody>
-                  {mockMovimentacoes.map((mov) => (
-                    <tr key={mov.id}>
-                      <td style={{ fontWeight: 500, color: 'var(--color-primary)' }}>{mov.id}</td>
-                      <td>{mov.data}</td>
-                      <td>{mov.descricao}</td>
-                      <td>
-                        <span style={{
-                          color: mov.tipo === 'credito' ? 'var(--color-success)' : 'var(--color-error)',
-                          fontWeight: 600, textTransform: 'capitalize',
-                        }}>
-                          {mov.tipo === 'credito' ? '⬆ Crédito' : '⬇ Débito'}
-                        </span>
-                      </td>
-                      <td style={{ fontWeight: 600, color: mov.tipo === 'credito' ? 'var(--color-success)' : 'var(--color-error)' }}>
-                        {mov.descricao.toLowerCase().includes('milha')
-                          ? `${mov.tipo === 'credito' ? '+ ' : '- '}${mov.valor.toLocaleString('pt-BR')} milhas`
-                          : `${mov.tipo === 'credito' ? '+ ' : '- '}R$ ${mov.valor.toFixed(2).replace('.', ',')}`}
-                      </td>
-                      <td>
-                        <span className={`status-badge ${mov.status === 'Confirmado' ? 'active' : 'pending'}`}>
-                          {mov.status === 'Confirmado' ? '✅ Confirmado' : '⏳ Processado'}
-                        </span>
-                      </td>
+                {inventoryGroups.map((groupDef) => (
+                  <tbody key={groupDef.id} className="form-board-table-group">
+                    <tr className="form-board-table-group-head">
+                      <th colSpan={3} scope="colgroup" id={`inventory-group-${groupDef.id}`}>
+                        <FormBoardEmoji emoji={groupDef.emoji} className="form-board-emoji--heading" />
+                        {groupDef.label}
+                      </th>
                     </tr>
-                  ))}
-                </tbody>
+                    {groupDef.fields.map((field) => {
+                      const value = field.getValue(user)
+                      const filled = isFieldFilled(value)
+                      return (
+                        <tr key={field.id} className={field.highlight ? 'is-highlight' : undefined}>
+                          <th scope="row">
+                            <FormBoardEmoji emoji={field.emoji} /> {field.label}
+                          </th>
+                          <td className={field.highlight ? 'form-board-cell-name' : undefined}>
+                            {displayFieldValue(value)}
+                          </td>
+                          <td>
+                            <span className={`form-board-status ${filled ? 'is-ok' : 'is-empty'}`}>
+                              <FormBoardEmoji emoji={filled ? FORM_BOARD_EMOJI.statusOk : FORM_BOARD_EMOJI.statusPending} />
+                              {filled ? 'Preenchido' : 'Pendente'}
+                            </span>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                ))}
               </table>
             </div>
-          </div>
-        </div>
+          )}
+        </section>
       </div>
     </main>
   )

@@ -1,5 +1,13 @@
 import type { GoogleSignupProfile } from '../lib/googleSignup'
 import type { LoginData, RegisterData, User } from '../types'
+import {
+  findAccountByEmail,
+  mergeProfileEdit,
+  upsertAccount,
+  userFromGoogleProfile,
+  userFromRegisterData,
+  type ProfileEditPayload,
+} from '../utils/cadastroAccount'
 
 const AUTH_KEY = 'voemais_auth'
 const TOKEN_KEY = 'voemais_token'
@@ -9,48 +17,19 @@ export interface AuthSession {
   token: string
 }
 
-const mockUser: User = {
-  id: 'VM-2026-001',
-  matricula: 'VM-2026-001',
-  nome: 'Carlos',
-  sobrenome: 'Silva',
-  email: 'carlos.silva@email.com',
-  telefone: '(11) 99999-8888',
-  cpf: '123.456.789-00',
-  dataNascimento: '15/06/1990',
-  genero: 'Masculino',
-  endereco: {
-    cep: '01310-100',
-    logradouro: 'Av. Paulista',
-    numero: '1000',
-    complemento: 'Apto 42',
-    bairro: 'Bela Vista',
-    cidade: 'São Paulo',
-    estado: 'SP',
-  },
-  tipoSanguineo: 'O+',
-  emergenciaContato: 'Maria Silva',
-  emergenciaTelefone: '(11) 97777-6666',
-  dataCadastro: new Date().toLocaleDateString('pt-BR'),
-  plano: 'premium',
-  status: 'active',
-}
-
 function delay(ms: number) {
-  return new Promise((r) => setTimeout(r, ms))
+  return new Promise((resolve) => setTimeout(resolve, ms))
 }
 
 export const authService = {
   async login(data: LoginData): Promise<AuthSession> {
-    await delay(800)
-    if (data.email === 'demo@voeMais.com' && data.senha === 'demo123') {
-      const session: AuthSession = { user: { ...mockUser, email: data.email }, token: 'mock-jwt-token' }
-      this.saveSession(session, data.remember)
-      return session
+    await delay(600)
+    const account = findAccountByEmail(data.email)
+    if (!account || !account.senha || account.senha !== data.senha) {
+      throw new Error('Credenciais inválidas')
     }
-    if (!data.email || !data.senha) throw new Error('Credenciais inválidas')
     const session: AuthSession = {
-      user: { ...mockUser, email: data.email, nome: data.email.split('@')[0] },
+      user: account.user,
       token: `token-${Date.now()}`,
     }
     this.saveSession(session, data.remember)
@@ -58,63 +37,52 @@ export const authService = {
   },
 
   async register(data: RegisterData): Promise<AuthSession> {
-    await delay(1200)
-    const session: AuthSession = {
-      user: {
-        ...mockUser,
-        nome: data.nome,
-        sobrenome: data.sobrenome,
-        email: data.email,
-        telefone: data.telefone,
-        cpf: data.cpf,
-        plano: data.plano,
-      },
-      token: `token-${Date.now()}`,
+    await delay(900)
+    const existing = findAccountByEmail(data.email)
+    const user = userFromRegisterData(data)
+    if (existing) {
+      user.id = existing.user.id
+      user.matricula = existing.user.matricula
+      user.dataCadastro = existing.user.dataCadastro
     }
+    upsertAccount({ email: user.email, senha: data.senha, user })
+    const session: AuthSession = { user, token: `token-${Date.now()}` }
     this.saveSession(session, true)
     return session
   },
 
+  async updateProfile(payload: ProfileEditPayload): Promise<AuthSession> {
+    await delay(500)
+    const session = this.getSession()
+    if (!session) throw new Error('Sessão expirada')
+    const account = findAccountByEmail(session.user.email)
+    if (!account) throw new Error('Conta não encontrada')
+    const user = mergeProfileEdit(session.user, payload)
+    upsertAccount({ ...account, user })
+    const next: AuthSession = { user, token: session.token }
+    const persisted = localStorage.getItem(AUTH_KEY) !== null
+    this.saveSession(next, persisted)
+    return next
+  },
+
   async registerWithGoogle(profile: GoogleSignupProfile): Promise<AuthSession> {
-    await delay(700)
+    await delay(500)
     if (!profile.email) throw new Error('Conta Google sem e-mail')
-    const suffix = (profile.sub || String(Date.now())).replace(/\W/g, '').slice(-8)
-    const matricula = `VM-G-${suffix}`
-    const session: AuthSession = {
-      user: {
-        id: matricula,
-        matricula,
-        nome: profile.nome || profile.email.split('@')[0],
-        sobrenome: profile.sobrenome,
-        email: profile.email,
-        telefone: '',
-        cpf: '',
-        dataNascimento: '',
-        genero: '',
-        endereco: {
-          cep: '',
-          logradouro: '',
-          numero: '',
-          complemento: '',
-          bairro: '',
-          cidade: '',
-          estado: '',
-        },
-        tipoSanguineo: '',
-        emergenciaContato: '',
-        emergenciaTelefone: '',
-        dataCadastro: new Date().toLocaleDateString('pt-BR'),
-        plano: 'basico',
-        status: 'active',
-      },
-      token: `google-${Date.now()}`,
+    const existing = findAccountByEmail(profile.email)
+    const user = existing?.user ?? userFromGoogleProfile(profile)
+    if (!existing) {
+      upsertAccount({ email: user.email, senha: '', user })
     }
+    const session: AuthSession = { user, token: `google-${Date.now()}` }
     this.saveSession(session, true)
     return session
   },
 
   saveSession(session: AuthSession, persist = true) {
     const storage = persist ? localStorage : sessionStorage
+    const other = persist ? sessionStorage : localStorage
+    other.removeItem(AUTH_KEY)
+    other.removeItem(TOKEN_KEY)
     storage.setItem(AUTH_KEY, JSON.stringify(session.user))
     storage.setItem(TOKEN_KEY, session.token)
   },

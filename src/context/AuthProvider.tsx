@@ -2,6 +2,7 @@ import { useState, useCallback, type ReactNode } from 'react'
 import type { GoogleSignupProfile } from '../lib/googleSignup'
 import { authService } from '../services/auth.service'
 import type { RegisterData, User } from '../types'
+import type { ProfileEditPayload } from '../utils/cadastroAccount'
 import { AuthContext } from './auth-context'
 
 function readSessionUser(): User | null {
@@ -27,6 +28,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(session.user)
   }, [])
 
+  const updateProfile = useCallback(async (payload: ProfileEditPayload) => {
+    const session = await authService.updateProfile(payload)
+    setUser(session.user)
+  }, [])
+
   const logout = useCallback(() => {
     authService.logout()
     setUser(null)
@@ -41,6 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         register,
         registerWithGoogle,
+        updateProfile,
         logout,
         setUser,
       }}

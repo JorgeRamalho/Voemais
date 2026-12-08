@@ -39,7 +39,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         question: 'O que é a Voe Mais e o que posso fazer no portal?',
         paragraphs: [
           'A Voe Mais é uma plataforma de viagens que reúne busca e reserva de voos, hotéis, locação de veículos, passeios, bares e restaurantes em um único lugar.',
-          'Na página inicial você encontra a caixa de busca (#busca), a comparação de planos de assinatura e o formulário de pré-cadastro. Usuários com conta completa acessam o painel para acompanhar milhas, movimentações e dados pessoais.',
+          'Na página inicial você encontra a caixa de busca (#busca), a comparação de planos de assinatura e o fluxo de cadastro. Depois de criar a conta, o painel exibe somente os dados enviados no formulário.',
         ],
         tips: [
           'Atalho: no rodapé, em Serviços, cada item abre a home já na aba correta da busca.',
@@ -50,12 +50,12 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         id: 'pre-cadastro-vs-cadastro',
         question: 'Como crio minha conta no Voe Mais?',
         paragraphs: [
-          'O cadastro completo, em Cadastrar, cria sua conta com dados pessoais, endereço, plano e contato de emergência. Somente após o cadastro completo e login você acessa o painel (/dashboard).',
+          'O cadastro completo, em Cadastrar, cria sua conta com dados pessoais, endereço e plano. Após concluir, você vai ao painel com o nome em destaque e todos os campos do formulário.',
         ],
         steps: [
           'Clique em Cadastrar no topo da página ou use um dos botões de criação de conta na home.',
           'Preencha todos os campos obrigatórios e escolha um plano (Bronze, Prata ou Ouro).',
-          'Faça login em Entrar e acesse Painel no menu ou pelo link após autenticação.',
+          'Faça login em Entrar quando precisar acessar a conta em outro dispositivo.',
         ],
       },
       {
@@ -93,19 +93,19 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     id: 'conta-acesso',
     title: 'Conta e acesso',
     emoji: '🔐',
-    summary: 'Login, senha, painel e atualização de dados.',
+    summary: 'Login, senha e atualização de dados.',
     items: [
       {
         id: 'como-entrar',
         question: 'Como faço login na minha conta?',
         paragraphs: [
-          'Clique em Entrar no cabeçalho e informe o e-mail e a senha cadastrados. Após autenticação bem-sucedida, você pode acessar o painel em /dashboard.',
+          'Clique em Entrar no cabeçalho e informe o e-mail e a senha cadastrados. Após autenticação bem-sucedida, você acessa o painel de cadastro.',
         ],
         steps: [
           'Abra Entrar (/login).',
           'Digite e-mail e senha nos campos indicados.',
           'Confirme o envio do formulário.',
-          'Se estiver logado, use Painel ou o atalho da área logada.',
+          'Você entra no painel com os dados do cadastro. Use Minhas reservas ou a busca na home para continuar a viagem.',
         ],
         tips: [
           'Verifique se o Caps Lock está desativado e se o e-mail não contém espaços extras.',
@@ -124,18 +124,10 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         ],
       },
       {
-        id: 'painel-o-que-ver',
-        question: 'O que encontro no painel (dashboard)?',
-        paragraphs: [
-          'No painel você vê saudação personalizada, status da conta, plano contratado, saldo de milhas, dados pessoais, endereço, contato de emergência e histórico de movimentações (passagens, créditos de milhas etc.).',
-          'Os links Editar nos cartões de dados direcionam ao fluxo de cadastro para atualização quando necessário.',
-        ],
-      },
-      {
         id: 'atualizar-dados',
         question: 'Como atualizo CPF, endereço ou telefone?',
         paragraphs: [
-          'Estando logado, abra o painel e use Editar nos blocos Dados Pessoais ou Endereço, ou acesse diretamente Cadastrar com sua sessão ativa conforme o fluxo da aplicação.',
+          'No painel, use Atualizar cadastro para reenviar o formulário. Os campos passam a aparecer exatamente como você preencheu.',
           'Mantenha CPF e data de nascimento consistentes com documentos de viagem para evitar problemas em reservas aéreas.',
         ],
         tips: [
@@ -146,7 +138,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         id: 'sair-conta',
         question: 'Como encerro minha sessão com segurança?',
         paragraphs: [
-          'No painel, use o botão Sair. Isso encerra a sessão no dispositivo atual. Em computadores compartilhados, sempre saia da conta e feche o navegador após o uso.',
+          'No painel (/dashboard), use Sair para encerrar a sessão. Em computadores compartilhados, feche o navegador depois.',
         ],
       },
     ],
@@ -203,7 +195,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         id: 'confirmacao-reserva',
         question: 'Como sei se minha reserva foi confirmada?',
         paragraphs: [
-          'Após concluir uma reserva com sucesso, você deve receber confirmação por e-mail e, quando logado, ver a movimentação correspondente no painel com status Confirmado ou em processamento.',
+          'Após concluir uma reserva com sucesso, você deve receber confirmação por e-mail com o status Confirmado ou em processamento.',
           'Guarde o código ou ID da reserva exibido na confirmação para suporte futuro.',
         ],
         tips: [
@@ -215,7 +207,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         question: 'Posso alterar ou cancelar uma reserva pelo portal?',
         paragraphs: [
           'Regras de alteração e cancelamento dependem do tipo de serviço (voo, hotel etc.) e da política tarifária escolhida no momento da compra.',
-          'Para orientação específica, entre em Fale Conosco informando ID da movimentação, data e descrição da reserva exibidos no painel.',
+          'Para orientação específica, entre em Fale Conosco informando data, descrição da reserva e o número do pedido do e-mail de confirmação.',
         ],
       },
     ],
@@ -246,9 +238,9 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         id: 'milhas-acumulo',
-        question: 'Como funcionam as milhas no painel?',
+        question: 'Como funcionam as milhas no programa Voe Mais?',
         paragraphs: [
-          'O painel exibe saldo atual e movimentações de crédito ou débito de milhas (bônus promocionais, resgates em passagens etc.).',
+          'Milhas de bônus e resgates são creditados conforme seu plano e promoções vigentes; acompanhe comunicações por e-mail e confirmações de reserva.',
           'Planos superiores podem oferecer acúmulo acelerado (por exemplo, milhas em dobro no Prata), conforme descrito na página de planos.',
         ],
       },
@@ -257,7 +249,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         question: 'Como uso milhas para pagar ou abater viagens?',
         paragraphs: [
           'Durante a busca e checkout elegível, opções de pagamento com milhas ou combinação milhas + dinheiro podem aparecer conforme campanhas e disponibilidade.',
-          'O saldo exibido no painel é referência; confirme sempre o valor necessário na etapa final antes de confirmar.',
+          'Confirme sempre o valor de milhas necessário na etapa final da reserva antes de concluir.',
         ],
         tips: [
           'Milhas promocionais podem ter validade — acompanhe comunicações por e-mail.',
@@ -282,7 +274,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   },
   {
     id: 'pagamentos',
-    title: 'Pagamentos e painel financeiro',
+    title: 'Pagamentos e cobrança',
     emoji: '💳',
     summary: 'Cobranças, histórico e entendimento das movimentações.',
     items: [
@@ -306,11 +298,11 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         id: 'cobranca-duplicada',
         question: 'Fui cobrado duas vezes. O que fazer?',
         paragraphs: [
-          'Anote data, valor e últimos quatro dígitos do cartão (se aplicável) e o ID da movimentação no painel. Envie esses dados pelo Fale Conosco para análise em até 5 dias úteis, conforme política do emissor e do serviço contratado.',
+          'Anote data, valor e últimos quatro dígitos do cartão (se aplicável) e o número do pedido do e-mail de confirmação. Envie esses dados pelo Fale Conosco para análise em até 5 dias úteis, conforme política do emissor e do serviço contratado.',
         ],
         steps: [
           'Confira se uma das entradas não é apenas pré-autorização pendente no cartão.',
-          'Reúna comprovantes e print do painel.',
+          'Reúna comprovantes e prints do e-mail de confirmação.',
           'Abra solicitação em /contato com assunto "Cobrança duplicada".',
         ],
       },

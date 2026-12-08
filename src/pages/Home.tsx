@@ -7,6 +7,7 @@ import PromoBanner from '../components/PromoBanner'
 import CadastroSection from '../components/CadastroSection'
 import { bookingService } from '../services/booking.service'
 import { SEARCH_TABS, type SearchMode } from '../constants/searchTabs'
+import { HOME_QUEM_SOMOS_TEASER } from '../data/aboutVoeMais'
 import { HOME_SEARCH_ID } from '../data/siteMap'
 import { scrollToHomeSearchWhenReady } from '../utils/scrollToHomeSearch'
 import { scrollToElementWhenReady } from '../utils/scrollToSection'
@@ -491,7 +492,28 @@ function Home() {
 
       <DestinationDealsSection />
 
-      <PromoBanner />
+      <section className="home-brand-hero" aria-labelledby="home-brand-hero-title">
+        <div className="container">
+          <div className="hero-content">
+            <h2 id="home-brand-hero-title" className="animate-fade-in-up hero-title">
+              Voe<span className="highlight hero-space">Mais</span> Alto, Voe<span className="highlight hero-space">Mais</span> Longe
+            </h2>
+            <p className="animate-fade-in-up stagger-2 home-brand-hero-lead">
+              Assine um plano, acumule benefícios e tenha suporte prioritário nas suas próximas reservas.
+            </p>
+            <div className="hero-actions animate-fade-in-up stagger-3">
+              <Link to="/cadastro" className="btn btn-accent btn-lg">Cadastre-se Grátis</Link>
+              <Link to="/login" className="btn btn-outline btn-lg home-brand-hero-outline">Já tenho conta</Link>
+            </div>
+            <div className="hero-stats animate-fade-in-up stagger-4">
+              <div className="hero-stat"><div className="hero-stat-number">50K+</div><div className="hero-stat-label">Usuários</div></div>
+              <div className="hero-stat"><div className="hero-stat-number">15K+</div><div className="hero-stat-label">Voos Realizados</div></div>
+              <div className="hero-stat"><div className="hero-stat-number">98%</div><div className="hero-stat-label">Satisfação</div></div>
+            </div>
+          </div>
+        </div>
+        <div className="home-brand-hero-glow" aria-hidden="true" />
+      </section>
 
       <section className="features" id="recursos">
         <div className="container">
@@ -511,38 +533,17 @@ function Home() {
         </div>
       </section>
 
-      <section className="hero" style={{ padding: 'var(--space-12) 0' }}>
-        <div className="container">
-          <div className="hero-content" style={{ maxWidth: '100%', textAlign: 'center', margin: '0 auto' }}>
-            <h2 className="animate-fade-in-up hero-title">
-              Voe<span className="highlight hero-space">Mais</span> Alto, Voe<span className="highlight hero-space">Mais</span> Longe
-            </h2>
-            <p className="animate-fade-in-up stagger-2" style={{ margin: '0 auto 1.5rem', maxWidth: '550px' }}>
-              Assine um plano, acumule benefícios e tenha suporte prioritário nas suas próximas reservas.
-            </p>
-            <div className="hero-actions animate-fade-in-up stagger-3" style={{ justifyContent: 'center' }}>
-              <Link to="/cadastro" className="btn btn-accent btn-lg">Cadastre-se Grátis</Link>
-              <Link to="/login" className="btn btn-outline btn-lg" style={{ borderColor: 'rgba(255,255,255,0.4)', color: 'white' }}>Já tenho conta</Link>
-            </div>
-            <div className="hero-stats animate-fade-in-up stagger-4" style={{ justifyContent: 'center' }}>
-              <div className="hero-stat"><div className="hero-stat-number">50K+</div><div className="hero-stat-label">Usuários</div></div>
-              <div className="hero-stat"><div className="hero-stat-number">15K+</div><div className="hero-stat-label">Voos Realizados</div></div>
-              <div className="hero-stat"><div className="hero-stat-number">98%</div><div className="hero-stat-label">Satisfação</div></div>
-            </div>
-          </div>
-        </div>
-        <div className="hero-decoration" />
-      </section>
+      <PromoBanner />
 
       <PlanosSection />
 
       <section style={{ padding: '5rem 0', background: 'var(--color-primary)', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
         <div className="container">
           <h2 style={{ color: 'white', marginBottom: '1rem' }}>Pronto para viajar? <span aria-hidden="true">✈️</span></h2>
-          <p style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '500px', margin: '0 auto 2rem', fontSize: '1.125rem' }}>
-            Crie sua conta gratuita e gerencie reservas, planos e benefícios em um só painel.
+          <p style={{ color: 'rgba(255,255,255,0.8)', maxWidth: '36rem', margin: '0 auto 2rem', fontSize: '1.125rem' }}>
+            {HOME_QUEM_SOMOS_TEASER}
           </p>
-          <Link to="/cadastro" className="btn btn-accent btn-lg">Criar conta gratuita</Link>
+          <Link to="/sobre" className="btn btn-accent btn-lg">Quem Somos</Link>
         </div>
       </section>
 
