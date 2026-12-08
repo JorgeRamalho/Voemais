@@ -3,6 +3,7 @@ import {
   completeGoogleSignupFromToken,
   getGoogleClientId,
   loadGoogleIdentity,
+  resolveGoogleClientId,
   revokeGoogleAccess,
   type GoogleSignupProfile,
 } from '../lib/googleSignup'
@@ -23,7 +24,7 @@ function GoogleSignupFill({ onSignedIn }: GoogleSignupFillProps) {
   const tokenClientRef = useRef<ReturnType<
     NonNullable<Window['google']>['accounts']['oauth2']['initTokenClient']
   > | null>(null)
-  const clientId = getGoogleClientId()
+  const [clientId, setClientId] = useState(() => getGoogleClientId())
   const [busy, setBusy] = useState(false)
   const [ready, setReady] = useState(false)
   const [notice, setNotice] = useState<Notice | null>(null)
@@ -31,6 +32,17 @@ function GoogleSignupFill({ onSignedIn }: GoogleSignupFillProps) {
   useEffect(() => {
     onSignedInRef.current = onSignedIn
   }, [onSignedIn])
+
+  useEffect(() => {
+    if (clientId) return
+    let cancelled = false
+    void resolveGoogleClientId().then((id) => {
+      if (!cancelled && id) setClientId(id)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [clientId])
 
   useEffect(() => {
     if (!clientId) return
@@ -100,16 +112,20 @@ function GoogleSignupFill({ onSignedIn }: GoogleSignupFillProps) {
     }
   }
 
-  function handleGoogleClick(event: MouseEvent<HTMLButtonElement>) {
+  async function handleGoogleClick(event: MouseEvent<HTMLButtonElement>) {
     event.preventDefault()
     if (busy) return
     setNotice(null)
 
-    const id = getGoogleClientId()
+    let id = getGoogleClientId()
+    if (!id) {
+      id = await resolveGoogleClientId()
+      if (id) setClientId(id)
+    }
     if (!id) {
       setNotice({
         tone: 'error',
-        text: 'ID do Google não configurado. Reinicie o npm run dev após salvar o .env.',
+        text: 'ID do Google não configurado. Defina GOOGLE_CLIENT_ID no .env (local) ou nas variáveis do projeto na Vercel.',
       })
       return
     }

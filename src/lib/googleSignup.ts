@@ -47,16 +47,49 @@ const OAUTH_RETURN_KEY = 'voemais_google_oauth_return'
 const OAUTH_TOKEN_CACHE_KEY = 'voemais_google_oauth_token_cache'
 
 let loadingScript: Promise<void> | null = null
+let runtimeClientId: string | null = null
+let resolveClientIdPromise: Promise<string> | null = null
 
 export function getGoogleClientId(): string {
-  const fromEnv = import.meta.env.VITE_GOOGLE_CLIENT_ID?.trim() ?? ''
+  const fromEnv = import.meta.env.GOOGLE_CLIENT_ID?.trim() ?? ''
   if (fromEnv) return fromEnv
+  if (runtimeClientId) return runtimeClientId
   if (typeof window === 'undefined') return ''
   try {
     return localStorage.getItem(LOCAL_CLIENT_KEY)?.trim() ?? ''
   } catch {
     return ''
   }
+}
+
+/** Em produção na Vercel, o ID pode vir só de variável de servidor via /api/runtime-config. */
+export function resolveGoogleClientId(): Promise<string> {
+  const bundled = import.meta.env.GOOGLE_CLIENT_ID?.trim() ?? ''
+  if (bundled) return Promise.resolve(bundled)
+  if (runtimeClientId) return Promise.resolve(runtimeClientId)
+
+  const fromSync = getGoogleClientId()
+  if (fromSync) return Promise.resolve(fromSync)
+
+  if (!resolveClientIdPromise) {
+    resolveClientIdPromise = fetch('/api/runtime-config', { cache: 'no-store' })
+      .then(async (response) => {
+        if (!response.ok) return ''
+        const data = (await response.json()) as { googleClientId?: unknown }
+        const id = typeof data.googleClientId === 'string' ? data.googleClientId.trim() : ''
+        if (id) {
+          runtimeClientId = id
+          saveGoogleClientId(id)
+        }
+        return id
+      })
+      .catch(() => '')
+      .finally(() => {
+        resolveClientIdPromise = null
+      })
+  }
+
+  return resolveClientIdPromise
 }
 
 export function saveGoogleClientId(clientId: string) {

@@ -57,3 +57,6 @@ test-results
 .tmp
 .temp
 *.bak
+.vercel
+.env*
+!.env.example
