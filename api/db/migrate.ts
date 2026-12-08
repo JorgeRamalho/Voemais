@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { hasDatabaseUrl, runMigrations } from '../_lib/db'
-import { jsonError, sendJson } from '../_lib/http'
+import { hasDatabaseUrl, runMigrations } from '../_lib/db.js'
+import { jsonError, sendJson } from '../_lib/http.js'
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('Cache-Control', 'no-store')

@@ -6,10 +6,10 @@ import {
   registerUser,
   toPublicUser,
   updateUserProfile,
-} from './user-repository'
-import { bearerToken, signSession, verifySession } from './session'
-import { corsPreflight, jsonError, readJsonBody, sendJson } from './http'
-import type { GoogleSignupBody, LoginBody, ProfileEditBody, RegisterBody } from './types'
+} from './user-repository.js'
+import { bearerToken, signSession, verifySession } from './session.js'
+import { corsPreflight, jsonError, readJsonBody, sendJson } from './http.js'
+import type { GoogleSignupBody, LoginBody, ProfileEditBody, RegisterBody } from './types.js'
 
 function asRegisterBody(body: Record<string, unknown>): RegisterBody | null {
   const required = [

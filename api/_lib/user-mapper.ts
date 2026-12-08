@@ -1,4 +1,4 @@
-import type { StoredUserRow, UserRecord } from './types'
+import type { StoredUserRow, UserRecord } from './types.js'
 
 export function rowToUser(row: StoredUserRow): UserRecord {
   const dataCadastro =

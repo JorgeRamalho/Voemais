@@ -1,8 +1,8 @@
-import type { Endereco, GoogleSignupBody, ProfileEditBody, RegisterBody, StoredUserRow } from './types'
-import { normalizeEmail, rowToUser } from './user-mapper'
-import { hashPassword, verifyPassword } from './password'
-import { matriculaFromGoogle, nextMatricula } from './matricula'
-import { hasDatabaseUrl, getSql } from './db'
+import type { Endereco, GoogleSignupBody, ProfileEditBody, RegisterBody, StoredUserRow } from './types.js'
+import { normalizeEmail, rowToUser } from './user-mapper.js'
+import { hashPassword, verifyPassword } from './password.js'
+import { matriculaFromGoogle, nextMatricula } from './matricula.js'
+import { hasDatabaseUrl, getSql } from './db.js'
 
 export type AuthResult = {
   user: ReturnType<typeof rowToUser>
