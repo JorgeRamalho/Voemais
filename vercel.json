@@ -2,22 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "functions": {
-    "api/auth/*.ts": {
-      "includeFiles": "api/_lib/**"
-    },
-    "api/db/*.ts": {
-      "includeFiles": "api/_lib/**"
-    },
-    "api/flights/*.ts": {
-      "includeFiles": "api/_lib/**"
-    },
-    "api/hotels/*.ts": {
-      "includeFiles": "api/_lib/**"
-    },
-    "api/contact.ts": {
-      "includeFiles": "api/_lib/**"
-    },
-    "api/reservations.ts": {
+    "api/[...path].ts": {
       "includeFiles": "api/_lib/**"
     }
   },
