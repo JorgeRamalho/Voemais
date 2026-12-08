@@ -103,4 +103,13 @@ export const authService = {
     await api.delete<{ ok: boolean }>('/auth/account')
     this.logout()
   },
+
+  async forgotPassword(email: string): Promise<string> {
+    const data = await api.post<{ ok: boolean; message: string }>('/auth/forgot-password', { email })
+    return data.message
+  },
+
+  async resetPassword(token: string, senha: string): Promise<void> {
+    await api.post<{ ok: boolean }>('/auth/reset-password', { token, senha })
+  },
 }

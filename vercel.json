@@ -16,6 +16,15 @@
     },
     "api/contact.ts": {
       "includeFiles": "api/_lib/**"
+    },
+    "api/reservations.ts": {
+      "includeFiles": "api/_lib/**"
+    },
+    "api/auth/forgot-password.ts": {
+      "includeFiles": "api/_lib/**"
+    },
+    "api/auth/reset-password.ts": {
+      "includeFiles": "api/_lib/**"
     }
   },
   "rewrites": [

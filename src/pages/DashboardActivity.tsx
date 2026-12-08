@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
+import { bookingService, type ReservationRecord } from '../services/booking.service'
 import { FORM_BOARD_EMOJI } from '../data/cadastroFields'
 import {
   formatActivityDate,
@@ -28,9 +30,38 @@ function FormBoardEmoji({
   )
 }
 
+function reservationStatusLabel(status: ReservationRecord['status']): string {
+  if (status === 'confirmed') return 'Confirmada'
+  if (status === 'cancelled') return 'Cancelada'
+  return 'Pendente'
+}
+
+function formatMoney(cents: number): string {
+  return (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+}
+
 function DashboardActivity() {
   usePageTitle('Histórico e milhas — Voe Mais')
   const { user } = useAuth()
+  const [reservations, setReservations] = useState<ReservationRecord[]>([])
+  const [reservationsLoading, setReservationsLoading] = useState(true)
+
+  useEffect(() => {
+    if (!user) return
+    let cancelled = false
+    void bookingService
+      .listReservations()
+      .then((items) => {
+        if (!cancelled) setReservations(items)
+      })
+      .finally(() => {
+        if (!cancelled) setReservationsLoading(false)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user])
+
   if (!user) return null
 
   const activity = getMemberActivity(user)
@@ -97,9 +128,13 @@ function DashboardActivity() {
               <FormBoardEmoji emoji="🧳" className="form-board-emoji--kpi" />
               Viagens
             </p>
-            <p className="form-board-kpi-value">{activity.travels.length}</p>
+            <p className="form-board-kpi-value">
+              {reservations.length > 0 ? reservations.length : activity.travels.length}
+            </p>
             <p className="form-board-kpi-hint">
-              {activity.travels.filter((t) => t.status === 'upcoming').length} próxima(s) na agenda
+              {reservations.length > 0
+                ? 'Reservas salvas no portal'
+                : `${activity.travels.filter((t) => t.status === 'upcoming').length} próxima(s) na agenda`}
             </p>
           </article>
           <article className="form-board-kpi">
@@ -125,13 +160,63 @@ function DashboardActivity() {
           </article>
         </section>
 
+        <section className="form-board-table-section" aria-labelledby="activity-reservations-title">
+          <div className="form-board-section-head">
+            <h3 id="activity-reservations-title">
+              <FormBoardEmoji emoji="🧾" className="form-board-emoji--heading" />
+              Histórico de reservas
+            </h3>
+            <p>Reservas confirmadas no site e gravadas no banco de dados da Voe Mais.</p>
+          </div>
+          {reservationsLoading ? (
+            <p role="status">Carregando reservas…</p>
+          ) : reservations.length === 0 ? (
+            <p>
+              Nenhuma reserva registrada ainda.{' '}
+              <Link to="/reservas">Faça uma reserva</Link> estando logado para aparecer aqui.
+            </p>
+          ) : (
+            <div className="form-board-table-wrap">
+              <table className="form-board-table">
+                <thead>
+                  <tr>
+                    <th scope="col">Data</th>
+                    <th scope="col">Código</th>
+                    <th scope="col">Reserva</th>
+                    <th scope="col">Valor</th>
+                    <th scope="col">Situação</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {reservations.map((item) => (
+                    <tr key={item.id}>
+                      <td>{formatActivityDate(item.travelDate ?? item.createdAt)}</td>
+                      <td>{item.referenceCode}</td>
+                      <td>
+                        {item.kind === 'flight' ? '✈️' : '🏨'} {item.title}
+                        {item.subtitle ? ` · ${item.subtitle}` : ''}
+                      </td>
+                      <td>{formatMoney(item.amountCents)}</td>
+                      <td>
+                        <span className="form-board-status is-ok">
+                          {reservationStatusLabel(item.status)}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
         <section className="form-board-table-section" aria-labelledby="activity-travel-title">
           <div className="form-board-section-head">
             <h3 id="activity-travel-title">
               <FormBoardEmoji emoji="🧳" className="form-board-emoji--heading" />
-              Histórico de viagens
+              Histórico de viagens (programa)
             </h3>
-            <p>Voos vinculados à sua matrícula e milhas geradas por trecho.</p>
+            <p>Demonstração do programa de milhas por matrícula — complementar às reservas reais acima.</p>
           </div>
           <div className="form-board-table-wrap">
             <table className="form-board-table">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import type { FormErrors } from '../types'
 import { SEARCH_TABS, type SearchMode } from '../constants/searchTabs'
 import { bookingService, type FlightResult, type HotelResult } from '../services/booking.service'
@@ -16,6 +16,8 @@ import { FlightPassengersSelect } from '../components/FlightPassengersSelect'
 import { FlightTripDateFields, FlightTripTypeBar } from '../components/FlightTripDateFields'
 import { PlaceSuggestInput } from '../components/PlaceSuggestInput'
 import { FlightRouteFields } from '../components/FlightRouteFields'
+import { useAuth } from '../context/useAuth'
+import { ApiError } from '../services/api/client'
 import { usePageTitle } from '../utils/usePageTitle'
 
 type IncomingSearch = {
@@ -62,6 +64,8 @@ function resolveSearchMode(state: unknown, search: string): SearchMode {
 
 function Booking() {
   const location = useLocation()
+  const navigate = useNavigate()
+  const { isAuthenticated } = useAuth()
   const incoming = readSearchState(location.state)
   usePageTitle('Reservas — Voe Mais')
   const [mode, setMode] = useState<SearchMode>(
@@ -73,6 +77,9 @@ function Booking() {
   const [flights, setFlights] = useState<FlightResult[]>([])
   const [hotels, setHotels] = useState<HotelResult[]>([])
   const [reservedId, setReservedId] = useState<string | null>(null)
+  const [reserveNotice, setReserveNotice] = useState('')
+  const [reserveError, setReserveError] = useState('')
+  const [reservingKey, setReservingKey] = useState<string | null>(null)
   const autoSearchDone = useRef(false)
 
   const minDate = todayISO()
@@ -199,6 +206,8 @@ function Booking() {
     if (Object.keys(errors).length > 0) { setSearchErrors(errors); setShowResults(false); return }
 
     setReservedId(null)
+    setReserveNotice('')
+    setReserveError('')
     setSearching(true)
     try {
       if (mode === 'flights') {
@@ -223,6 +232,74 @@ function Booking() {
     // A busca inicial usa o estado hidratado da navegação da home.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  const reserveFlight = async (flightId: string) => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: '/reservas' } })
+      return
+    }
+    const flight = flights.find((item) => item.id === flightId)
+    if (!flight) return
+    setReservingKey(flightId)
+    setReserveError('')
+    try {
+      const created = await bookingService.createReservation({
+        kind: 'flight',
+        title: `${flight.departure} → ${flight.arrival} · ${flight.airline}`,
+        subtitle: `${flightSearch.origem} → ${flightSearch.destino}`,
+        amountCents: Math.round(flight.price * 100),
+        searchParams: { ...flightSearch, classe: 'economica', comVolta: flightComVolta },
+        itemSnapshot: { ...flight } as Record<string, unknown>,
+        travelDate: flightSearch.dataIda || null,
+      })
+      setReservedId(flightId)
+      setReserveNotice(`Reserva ${created.referenceCode} confirmada e salva no seu histórico.`)
+    } catch (error) {
+      const message =
+        error instanceof ApiError && error.status === 401
+          ? 'Faça login para concluir a reserva.'
+          : error instanceof Error
+            ? error.message
+            : 'Não foi possível concluir a reserva.'
+      setReserveError(message)
+    } finally {
+      setReservingKey(null)
+    }
+  }
+
+  const reserveHotel = async (hotelId: string) => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: '/reservas' } })
+      return
+    }
+    const hotel = hotels.find((item) => item.id === hotelId)
+    if (!hotel) return
+    setReservingKey(hotelId)
+    setReserveError('')
+    try {
+      const created = await bookingService.createReservation({
+        kind: 'hotel',
+        title: hotel.name,
+        subtitle: hotel.location,
+        amountCents: Math.round(hotel.pricePerNight * 100),
+        searchParams: hotelSearch,
+        itemSnapshot: { ...hotel } as Record<string, unknown>,
+        travelDate: hotelSearch.checkin || null,
+      })
+      setReservedId(hotelId)
+      setReserveNotice(`Reserva ${created.referenceCode} confirmada e salva no seu histórico.`)
+    } catch (error) {
+      const message =
+        error instanceof ApiError && error.status === 401
+          ? 'Faça login para concluir a reserva.'
+          : error instanceof Error
+            ? error.message
+            : 'Não foi possível concluir a reserva.'
+      setReserveError(message)
+    } finally {
+      setReservingKey(null)
+    }
+  }
 
   const renderStars = (n: number) => '⭐'.repeat(n)
 
@@ -479,6 +556,17 @@ function Booking() {
                 <strong>Reserva pré-confirmada.</strong> Um consultor entra em contato para concluir o pedido {reservedId}.
               </div>
             )}
+            {reserveNotice ? (
+              <p className="alert alert-success" role="status">
+                {reserveNotice}{' '}
+                <Link to="/dashboard/atividade">Ver histórico</Link>
+              </p>
+            ) : null}
+            {reserveError ? (
+              <p className="form-error auth-form-banner" role="alert">
+                {reserveError}
+              </p>
+            ) : null}
             {mode === 'flights' ? (
               <>
                 <h2>Voos Encontrados <span className="status-badge active">{flights.length}</span></h2>
@@ -515,10 +603,14 @@ function Booking() {
                       <button
                         type="button"
                         className="btn btn-accent btn-sm"
-                        disabled={reservedId === f.id}
-                        onClick={() => setReservedId(f.id)}
+                        disabled={reservedId === f.id || reservingKey === f.id}
+                        onClick={() => void reserveFlight(f.id)}
                       >
-                        {reservedId === f.id ? 'Reservado' : 'Reservar'}
+                        {reservedId === f.id
+                          ? 'Reservado'
+                          : reservingKey === f.id
+                            ? 'Salvando…'
+                            : 'Reservar'}
                       </button>
                     </div>
                   </div>
@@ -547,10 +639,14 @@ function Booking() {
                       <button
                         type="button"
                         className="btn btn-primary btn-sm"
-                        disabled={reservedId === h.id}
-                        onClick={() => setReservedId(h.id)}
+                        disabled={reservedId === h.id || reservingKey === h.id}
+                        onClick={() => void reserveHotel(h.id)}
                       >
-                        {reservedId === h.id ? 'Reservado' : 'Reservar'}
+                        {reservedId === h.id
+                          ? 'Reservado'
+                          : reservingKey === h.id
+                            ? 'Salvando…'
+                            : 'Reservar'}
                       </button>
                     </div>
                   </div>

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
 import type { LoginData, FormErrors } from '../types'
+import { authService } from '../services/auth.service'
 import { useAuth } from '../context/useAuth'
 import { isValidEmail } from '../utils/validation'
 function LoginForm() {
@@ -20,6 +21,7 @@ function LoginForm() {
   const [recoverEmail, setRecoverEmail] = useState('')
   const [recoverMsg, setRecoverMsg] = useState('')
   const [recoverError, setRecoverError] = useState('')
+  const [recoverLoading, setRecoverLoading] = useState(false)
   const [showSenha, setShowSenha] = useState(false)
 
   const validate = (): boolean => {
@@ -52,7 +54,7 @@ function LoginForm() {
     }
   }
 
-  const handleRecover = () => {
+  const handleRecover = async () => {
     const email = recoverEmail.trim()
     if (!isValidEmail(email)) {
       setRecoverError('Informe um e-mail válido')
@@ -60,7 +62,17 @@ function LoginForm() {
       return
     }
     setRecoverError('')
-    setRecoverMsg(`Se ${email} estiver cadastrado, enviaremos as instruções de redefinição.`)
+    setRecoverLoading(true)
+    try {
+      const message = await authService.forgotPassword(email)
+      setRecoverMsg(message.includes(email) ? message : `${message} (${email})`)
+    } catch {
+      setRecoverMsg(
+        `Se ${email} estiver cadastrado, enviaremos as instruções de redefinição por e-mail.`,
+      )
+    } finally {
+      setRecoverLoading(false)
+    }
   }
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -190,8 +202,13 @@ function LoginForm() {
             />
             {recoverError && <span className="form-error" role="alert">{recoverError}</span>}
           </div>
-          <button type="button" className="btn btn-secondary btn-sm" onClick={handleRecover}>
-            Enviar instruções
+          <button
+            type="button"
+            className="btn btn-secondary btn-sm"
+            disabled={recoverLoading}
+            onClick={() => void handleRecover()}
+          >
+            {recoverLoading ? 'Enviando…' : 'Enviar instruções'}
           </button>
           {recoverMsg && <p role="status" style={{ margin: '0.75rem 0 0' }}>{recoverMsg}</p>}
         </div>

@@ -5,6 +5,7 @@ import { defineConfig, loadEnv, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import { handleAuthRoute } from '../api/_lib/auth-handlers'
 import { handleBookingRoute } from '../api/_lib/booking-handlers'
+import { handleReservationsRoute } from '../api/_lib/reservations-handlers'
 import { hasDatabaseUrl, runMigrations } from '../api/_lib/db'
 import { corsPreflight, jsonError, sendJson } from '../api/_lib/http'
 
@@ -33,7 +34,8 @@ async function handleDevApi(
     pathname === '/api/flights/search' ||
     pathname === '/api/hotels/search' ||
     pathname === '/api/contact'
-  if (!isAuth && !isBooking) {
+  const isReservations = pathname === '/api/reservations'
+  if (!isAuth && !isBooking && !isReservations) {
     next()
     return
   }
@@ -41,6 +43,7 @@ async function handleDevApi(
     let handled = false
     if (isAuth) handled = await handleAuthRoute(req, res, pathname)
     if (!handled && isBooking) handled = await handleBookingRoute(req, res, pathname)
+    if (!handled && isReservations) handled = await handleReservationsRoute(req, res, pathname)
     if (!handled) next()
   } catch (error) {
     next(error)

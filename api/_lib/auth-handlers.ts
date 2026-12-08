@@ -11,6 +11,9 @@ import {
 import { bearerToken, signSession, verifySession } from './session.js'
 import { corsPreflight, jsonError, readJsonBody, sendJson } from './http.js'
 import type { GoogleSignupBody, LoginBody, ProfileEditBody, RegisterBody } from './types.js'
+import { createPasswordResetToken, consumePasswordResetToken } from './password-reset-repository.js'
+import { sendPasswordResetEmail } from './mail.js'
+import { normalizeEmail } from './user-mapper.js'
 
 function asRegisterBody(body: Record<string, unknown>): RegisterBody | null {
   const required = [
@@ -129,6 +132,39 @@ export async function handleAuthRoute(
         return true
       }
       sendJson(res, 200, { user: toPublicUser(session.row), token: session.token })
+      return true
+    }
+
+    if (pathname === '/api/auth/forgot-password' && req.method === 'POST') {
+      const body = await readJsonBody(req)
+      const email = typeof body.email === 'string' ? normalizeEmail(body.email) : ''
+      if (!email) {
+        jsonError(res, 400, 'E-mail é obrigatório', 'INVALID_BODY')
+        return true
+      }
+      try {
+        const created = await createPasswordResetToken(email)
+        if (created) await sendPasswordResetEmail(email, created.token)
+      } catch (error) {
+        console.error('[voemais] forgot-password email error', error)
+      }
+      sendJson(res, 200, {
+        ok: true,
+        message: 'Se o e-mail estiver cadastrado, enviaremos as instruções de redefinição.',
+      })
+      return true
+    }
+
+    if (pathname === '/api/auth/reset-password' && req.method === 'POST') {
+      const body = await readJsonBody(req)
+      const token = typeof body.token === 'string' ? body.token.trim() : ''
+      const senha = typeof body.senha === 'string' ? body.senha : ''
+      if (!token || !senha) {
+        jsonError(res, 400, 'Token e nova senha são obrigatórios', 'INVALID_BODY')
+        return true
+      }
+      await consumePasswordResetToken(token, senha)
+      sendJson(res, 200, { ok: true })
       return true
     }
 

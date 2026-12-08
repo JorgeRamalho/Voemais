@@ -237,6 +237,22 @@ function deleteUserMemory(id: string): boolean {
   return false
 }
 
+export async function updateUserPassword(userId: string, newPassword: string): Promise<void> {
+  const account = await findUserById(userId)
+  if (!account) throw new Error('Conta não encontrada')
+  const senha_hash = await hashPassword(newPassword)
+  const next: StoredUserRow = {
+    ...account,
+    senha_hash,
+    ultima_atualizacao: new Date().toISOString(),
+  }
+  if (hasDatabaseUrl()) {
+    await upsertPg(next)
+    return
+  }
+  upsertMemory(next)
+}
+
 export async function deleteUserById(id: string): Promise<void> {
   const ok = hasDatabaseUrl() ? await deleteUserPg(id) : deleteUserMemory(id)
   if (!ok) throw new Error('Conta não encontrada')

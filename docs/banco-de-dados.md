@@ -52,4 +52,8 @@ Os dados de cadastro (login, registro, painel e Google) são persistidos em **Po
 | POST | `/api/flights/search` | Busca de voos |
 | POST | `/api/hotels/search` | Busca de hotéis |
 | POST | `/api/contact` | Mensagem de contato (gravada no banco) |
-| POST | `/api/db/migrate` | Criar tabelas `users` e `contact_messages` |
+| GET | `/api/reservations` | Listar reservas do usuário logado |
+| POST | `/api/reservations` | Criar reserva (voo/hotel) |
+| POST | `/api/auth/forgot-password` | Enviar link de redefinição por e-mail |
+| POST | `/api/auth/reset-password` | Definir nova senha com token |
+| POST | `/api/db/migrate` | Criar/atualizar tabelas do schema |

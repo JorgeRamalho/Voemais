@@ -11,6 +11,7 @@ import ScrollToTop from './components/ScrollToTop'
 import ProtectedRoute from './components/ProtectedRoute'
 const Home = lazy(() => import('./pages/Home'))
 const Login = lazy(() => import('./pages/Login'))
+const ResetPassword = lazy(() => import('./pages/ResetPassword'))
 const Register = lazy(() => import('./pages/Register'))
 const Dashboard = lazy(() => import('./pages/Dashboard'))
 const DashboardActivity = lazy(() => import('./pages/DashboardActivity'))
@@ -40,6 +41,7 @@ function App() {
           <Suspense fallback={<PageFallback />}>
             <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/redefinir-senha" element={<ResetPassword />} />
           <Route path="/cadastro" element={<Register />} />
           <Route
             path="/dashboard"

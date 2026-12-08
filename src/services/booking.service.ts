@@ -40,6 +40,31 @@ export interface HotelSearchParams {
   hospedes: string
 }
 
+export type ReservationKind = 'flight' | 'hotel'
+
+export type ReservationRecord = {
+  id: string
+  kind: ReservationKind
+  status: 'confirmed' | 'cancelled' | 'pending'
+  referenceCode: string
+  title: string
+  subtitle: string
+  amountCents: number
+  currency: string
+  travelDate: string | null
+  createdAt: string
+}
+
+export type CreateReservationPayload = {
+  kind: ReservationKind
+  title: string
+  subtitle?: string
+  amountCents: number
+  searchParams: Record<string, unknown>
+  itemSnapshot: Record<string, unknown>
+  travelDate?: string | null
+}
+
 type SearchFlightsResponse = { results: FlightResult[]; total: number }
 type SearchHotelsResponse = { results: HotelResult[]; total: number }
 
@@ -56,5 +81,15 @@ export const bookingService = {
 
   async submitContact(data: { nome: string; email: string; mensagem: string }): Promise<void> {
     await api.post<{ ok: boolean; id: string }>('/contact', data)
+  },
+
+  async createReservation(payload: CreateReservationPayload): Promise<ReservationRecord> {
+    const data = await api.post<{ reservation: ReservationRecord }>('/reservations', payload)
+    return data.reservation
+  },
+
+  async listReservations(): Promise<ReservationRecord[]> {
+    const data = await api.get<{ reservations: ReservationRecord[] }>('/reservations')
+    return data.reservations
   },
 }
